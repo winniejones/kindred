@@ -5,3 +5,4 @@ include 'engine'
 include 'networking'
 include 'game'
 
+include 'ui-core', 'ui-java2d', 'ui-kindred', 'ui-playground'

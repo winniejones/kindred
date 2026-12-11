@@ -1,0 +1,10 @@
+apply plugin: 'application'
+
+dependencies {
+    implementation project(':ui-kindred')
+    implementation project(':ui-java2d')
+}
+
+application {
+    mainClass = 'com.kindred.ui.playground.Playground'
+}
