@@ -4,7 +4,7 @@ import com.kindred.ui.Bounds;
 import com.kindred.ui.ButtonBase;
 import com.kindred.ui.UiRenderer;
 
-public final class KindredButton {
+public final class KindredButton implements com.kindred.ui.UiNode {
     private final String label;
     private final ButtonBase control;
 
@@ -14,6 +14,8 @@ public final class KindredButton {
     }
 
     public ButtonBase control() { return control; }
+    @Override public int height() { return 44; }
+    @Override public java.util.Optional<ButtonBase> activation() { return java.util.Optional.of(control); }
 
     public void paint(UiRenderer renderer, Bounds bounds) {
         int surface = 0xff36574c;
