@@ -9,7 +9,7 @@ to test behavior and compile the demo without a display.
 
 [Playground](../../ui-playground/src/main/java/com/kindred/ui/playground/Playground.java)
 uses a retained UiColumn with a heading, progress bar, checkbox, two buttons and
-keyboard hints. Practice increases tracking by five. Reset returns to zero.
+keyboard hints. Practice increases tracking by five. Reset opens a confirmation dialog. Cancel receives focus first. Tab stays inside the dialog. Escape or Cancel restores focus to Reset. Confirming returns progress to zero.
 Show percentage switches units. These are sample values local to the demo.
 
 ```java
@@ -29,6 +29,21 @@ Swing traversal is disabled only on the dedicated single-surface demo panel.
 The gold outline indicates logical focus. Screen readers still see a Swing
 surface. Semantic roles, names, values, change notifications and a platform
 accessibility adapter remain future work.
+
+## Nested layout and themes
+
+Run `./gradlew :ui-playground:run --args="--dusk"` for the alternative palette.
+The default is Forest. Pass a KindredTheme into controls and windows at construction.
+
+UiNode.measure uses intrinsic height and the available width. UiColumn stacks
+children and UiRow distributes width evenly. UiSpacer reserves height in a column
+or one share in a row. UiBox adds padding and a background. WindowBase composes
+header, body and footer. Java2D clips text to each label. Long labels do not wrap.
+
+UiStage arranges each layer into ordered targets for painting and hit testing.
+Only the top layer routes input. Each layer retains a FocusManager and a scope
+in logical order. Use a separate control instance per placement. Call arrange
+before resume and after resizing. The demo panel owns Escape handling.
 
 ## Boundaries
 
@@ -52,11 +67,11 @@ Each row is a proposed independently reviewable change. Keep the playground runn
 | Order | Work | Acceptance check |
 | --- | --- | --- |
 | 0 · Included | Retained button, renderer, skin, playground and behavior tests | Demonstrate pointer and keyboard activation without loading a level. |
-| 1 · Partial | Extend single-column layout to nested containers, text measurement, Row and Spacer | Replace manual demo coordinates. Resize and change labels without overlapping children. |
-| 2 · Partial | Extend flat focus traversal and capture to overlapping nodes and removal | Two overlapping buttons produce one action. Tab traverses visible enabled controls. Removal cancels capture. |
+| 1 · Partial | Nested rows, columns, boxes and spacers included. Add intrinsic text measurement and wrapping | Replace manual demo coordinates. Resize and change labels without overlapping children. |
+| 2 · Partial | Modal scopes included. Handle dynamic node removal and capture cancellation | Two overlapping buttons produce one action. Tab traverses visible enabled controls. Removal cancels capture. |
 | 2a · Accessibility | Add roles, names, values, state changes and a Java accessibility adapter | Verify keyboard and NVDA output for the checkbox and progress changes. |
-| 3 · Window | Header, clipped content and footer slots, close action and focus restoration | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |
-| 4 · Styling | Extract semantic colors, spacing and type tokens. Add a second theme | Switch themes without changing control state or behavior. |
+| 3 · Window | Slots and modal restoration included. Add scrollable body clipping and a title-bar close action | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |
+| 4 · Styling | Forest and Dusk colors and spacing included. Add typography tokens and live switching | Switch themes without changing control state or behavior. |
 | 5 · Integration | Adapt game input before player actions, migrate Skills then Options | Consumed clicks never reach combat or legacy panels. Verify scaling and window order. |
 | 6 · HUD | Migrate sidebar and stats through presenters, then minimap and chat | Verify player reassignment, chat focus, text entry and Forest Crisis feedback before retiring legacy code. |
 

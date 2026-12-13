@@ -15,9 +15,12 @@ public record Java2dRenderer(Graphics2D graphics) implements UiRenderer {
     @Override
     public void centeredText(Bounds b, String text, int argb) {
         var metrics = graphics.getFontMetrics();
+        var previousClip = graphics.getClip();
+        graphics.clipRect(b.x(), b.y(), b.width(), b.height());
         int x = b.x() + (b.width() - metrics.stringWidth(text)) / 2;
         int y = b.y() + (b.height() - metrics.getHeight()) / 2 + metrics.getAscent();
         graphics.setColor(new Color(argb, true));
         graphics.drawString(text, x, y);
+        graphics.setClip(previousClip);
     }
 }

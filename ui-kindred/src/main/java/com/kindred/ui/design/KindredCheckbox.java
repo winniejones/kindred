@@ -9,7 +9,14 @@ public final class KindredCheckbox implements UiNode {
     private final ButtonBase control;
     private boolean checked;
 
+    private final KindredTheme theme;
+
     public KindredCheckbox(String label, boolean initial, Consumer<Boolean> changed) {
+        this(KindredTheme.FOREST, label, initial, changed);
+    }
+
+    public KindredCheckbox(KindredTheme theme, String label, boolean initial, Consumer<Boolean> changed) {
+        this.theme = theme;
         this.label = label;
         checked = initial;
         control = new ButtonBase(() -> {
@@ -23,13 +30,13 @@ public final class KindredCheckbox implements UiNode {
     @Override public int height() { return 40; }
 
     @Override public void paint(UiRenderer r, Bounds b) {
-        r.fill(b, control.focused() ? 0xfff6d590 : 0xff304942);
-        int color = control.pressed() ? 0xff142320 : control.hovered() ? 0xff36574c : 0xff203630;
+        r.fill(b, control.focused() ? theme.accent() : theme.border());
+        int color = control.pressed() ? theme.pressed() : control.hovered() ? theme.surface() : theme.panel();
         r.fill(new Bounds(b.x()+2, b.y()+2, b.width()-4, b.height()-4), color);
-        r.fill(new Bounds(b.x()+14, b.y()+10, 20, 20), 0xffeac887);
+        r.fill(new Bounds(b.x()+14, b.y()+10, 20, 20), theme.accent());
         var box = new Bounds(b.x()+16, b.y()+12, 16, 16);
         r.fill(box, color);
-        if (checked) r.centeredText(box, "×", 0xfffff2da);
-        r.centeredText(b, label, control.enabled() ? 0xfffff2da : 0xffadbbb6);
+        if (checked) r.centeredText(box, "×", theme.text());
+        r.centeredText(b, label, control.enabled() ? theme.text() : theme.muted());
     }
 }

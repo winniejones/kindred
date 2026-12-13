@@ -9,19 +9,18 @@ import java.util.List;
 import javax.swing.*;
 
 public final class Playground extends JPanel {
+    private final KindredTheme theme;
+    private final KindredProgressBar tracking;
+    private final KindredButton train;
+    private final KindredButton reset;
+    private final UiNode window;
+    private final UiStage stage;
     private int points;
-    private final KindredProgressBar tracking = new KindredProgressBar("Tracking", 40);
-    private final KindredButton train = new KindredButton("Practice  +5", () -> updatePoints(points + 5));
-    private final KindredButton reset = new KindredButton("Reset progress", () -> updatePoints(0));
-    private final UiColumn column = new UiColumn(12, List.of(
-            new UiText("K I N D R E D    /    S K I L L S", 0xffeac887, 54),
-            tracking,
-            new KindredCheckbox("Show percentage", false, tracking::setPercentage),
-            train, reset,
-            new UiText("Tab / Shift+Tab     ·     Space / Enter", 0xffb7c9c0, 40)
-    ));
-    private final UiStage stage = new UiStage(column);
 
+    private void confirmReset() {
+        KindredDialog.confirm(stage, theme, "Reset progress?",
+                "Tracking will return to zero.", "Reset", () -> updatePoints(0));
+    }
 
     private void updatePoints(int value) {
         points = value;
@@ -33,11 +32,24 @@ public final class Playground extends JPanel {
         if (advance) stage.traverse(false);
     }
 
-    private Playground() {
+    private Playground(KindredTheme theme) {
+        this.theme = theme;
+        tracking = new KindredProgressBar(theme, "Tracking", 40);
+        train = new KindredButton(theme, "Practice  +5", () -> updatePoints(points + 5));
+        reset = new KindredButton(theme, "Reset progress", this::confirmReset);
+        window = new KindredWindow(theme, "K I N D R E D    /    S K I L L S",
+                new UiColumn(theme.gap(), List.of(
+                        tracking,
+                        new KindredCheckbox(theme, "Show percentage", false, tracking::setPercentage),
+                        new UiSpacer(2),
+                        new UiRow(theme.gap(), List.of(train, reset)))),
+                new UiText("Tab / Shift+Tab     ·     Space / Enter     ·     Esc", theme.muted(), 32));
+        stage = new UiStage(window);
+
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         setPreferredSize(new Dimension(560, 420));
-        setBackground(new Color(0x142320));
+        setBackground(new Color(theme.pressed()));
         setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         updatePoints(15);
         addFocusListener(new FocusAdapter() {
@@ -72,6 +84,7 @@ public final class Playground extends JPanel {
 
             private void route(KeyEvent e, boolean down) {
                 switch (e.getKeyCode()) {
+                    case KeyEvent.VK_ESCAPE -> { if (down) stage.closeModal(); }
                     case KeyEvent.VK_TAB -> { if (down) stage.traverse(e.isShiftDown()); }
                     case KeyEvent.VK_SPACE -> stage.key(ButtonBase.Key.SPACE, down);
                     case KeyEvent.VK_ENTER -> stage.key(ButtonBase.Key.ENTER, down);
@@ -85,8 +98,8 @@ public final class Playground extends JPanel {
 
     @Override public void doLayout() {
         super.doLayout();
-        int width = Math.min(360, Math.max(0, getWidth() - 48));
-        stage.arrange((getWidth() - width) / 2, (getHeight() - column.height()) / 2, width);
+        int width = Math.min(460, Math.max(0, getWidth() - 48));
+        stage.arrange((getWidth() - width) / 2, (getHeight() - window.height()) / 2, width);
     }
 
     @Override protected void paintComponent(Graphics g) {
@@ -101,9 +114,10 @@ public final class Playground extends JPanel {
     }
 
     public static void main(String[] args) {
+        var theme = List.of(args).contains("--dusk") ? KindredTheme.DUSK : KindredTheme.FOREST;
         SwingUtilities.invokeLater(() -> {
             var frame = new JFrame("Kindred UI Playground");
-            var view = new Playground();
+            var view = new Playground(theme);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setContentPane(view);
             frame.pack();

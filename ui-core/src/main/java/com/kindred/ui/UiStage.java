@@ -1,87 +1,103 @@
 package com.kindred.ui;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
-/** Single-column stage. Layout, hit testing and Tab order share the same rows. */
+/** Only the top layer participates in pointer and keyboard routing. */
 public final class UiStage {
-    private final UiColumn column;
-    private final List<Bounds> rows = new ArrayList<>();
-    private final List<ButtonBase> controls;
-    private ButtonBase focused;
-    private ButtonBase captured;
+    private record Target(UiNode node, Bounds bounds) {}
 
-    public UiStage(UiColumn column) {
-        this.column = column;
-        controls = column.children().stream().flatMap(n -> n.activation().stream()).toList();
-    }
+    private static final class Layer {
+        final UiNode root;
+        final FocusManager focus = new FocusManager();
+        final List<Target> targets = new ArrayList<>();
+        FocusScope scope = new FocusScope(List.of());
 
-    public void arrange(int x, int y, int width) {
-        rows.clear();
-        for (UiNode child : column.children()) {
-            rows.add(new Bounds(x, y, width, child.height()));
-            y += child.height() + column.gap();
+        Layer(UiNode root) { this.root = root; }
+
+        void arrange(int x, int y, int width) {
+            targets.clear();
+            var size = root.measure(width);
+            root.arrange(new Bounds(x, y, size.width(), size.height()),
+                    (node, bounds) -> targets.add(new Target(node, bounds)));
+            scope = new FocusScope(targets.stream().flatMap(t -> t.node.activation().stream()).toList());
         }
     }
 
+    private final Deque<Layer> layers = new ArrayDeque<>();
+    private ButtonBase captured;
+    private Bounds area = new Bounds(0, 0, 0, 0);
+
+    public UiStage(UiNode root) { layers.add(new Layer(root)); }
+
+    private Layer active() { return layers.getLast(); }
+
+    public void arrange(int x, int y, int width) {
+        area = new Bounds(x, y, Math.max(0, width), layers.getFirst().root.height());
+        for (Layer layer : layers) layout(layer);
+    }
+
+    private void layout(Layer layer) {
+        int inset = layer == layers.getFirst() ? 0 : Math.min(20, area.width() / 8);
+        layer.arrange(area.x() + inset, area.y() + (area.height() - layer.root.height()) / 2,
+                area.width() - 2 * inset);
+    }
+
+    public void openModal(UiNode dialog) {
+        suspend();
+        layers.addLast(new Layer(dialog));
+        layout(active());
+        resume();
+    }
+
+    public boolean closeModal() {
+        if (layers.size() == 1) return false;
+        suspend();
+        layers.removeLast();
+        resume();
+        return true;
+    }
+
     public void paint(UiRenderer renderer) {
-        for (int i = 0; i < rows.size(); i++) {
-            column.children().get(i).paint(renderer, rows.get(i));
+        for (Layer layer : layers) {
+            if (layer != layers.getFirst()) renderer.fill(area, 0xbb081210);
+            for (var t : layer.targets) t.node.paint(renderer, t.bounds);
         }
     }
 
     private ButtonBase hit(int x, int y) {
-        for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).contains(x, y)) {
-                return column.children().get(i).activation().filter(ButtonBase::enabled).orElse(null);
+        for (var t : active().targets.reversed()) {
+            if (t.bounds.contains(x, y) && t.node.activation().isPresent()) {
+                return t.node.activation().filter(ButtonBase::enabled).orElse(null);
             }
         }
         return null;
     }
 
-    private void focus(ButtonBase next) {
-        if (focused != null && focused != next) {
-            focused.focus(false);
-            captured = null;
-        }
-        focused = next;
-        if (next != null) next.focus(true);
-    }
-
     public void traverse(boolean backwards) {
-        int count = controls.size();
-        int start = focused == null && backwards ? 0 : controls.indexOf(focused);
-        for (int i = 1; i <= count; i++) {
-            var next = controls.get(Math.floorMod(start + (backwards ? -i : i), count));
-            if (next.enabled()) {
-                focus(next);
-                return;
-            }
-        }
-        focus(null);
+        active().focus.traverse(active().scope, backwards);
     }
 
-    public void resume() {
-        if (focused != null && focused.enabled()) focus(focused);
-        else traverse(false);
-    }
+    public void resume() { active().focus.resume(active().scope); }
 
     public void suspend() {
-        if (focused != null) focused.focus(false);
+        active().focus.suspend();
         captured = null;
-        controls.forEach(c -> c.pointerMove(false));
+        active().scope.controls().forEach(c -> c.pointerMove(false));
     }
 
     public void pointerMove(int x, int y) {
         var target = hit(x, y);
-        controls.forEach(c -> c.pointerMove(c == target));
+        active().scope.controls().forEach(c -> c.pointerMove(c == target));
     }
 
     public void pointerDown(int x, int y) {
         pointerMove(x, y);
         var target = hit(x, y);
         if (target == null) return;
-        focus(target);
+        active().focus.focus(target);
         captured = target;
         captured.pointerDown(true);
     }
@@ -93,9 +109,5 @@ public final class UiStage {
         pointerMove(x, y);
     }
 
-    public void key(ButtonBase.Key key, boolean down) {
-        if (focused == null) return;
-        if (down) focused.keyDown(key);
-        else focused.keyUp(key);
-    }
+    public void key(ButtonBase.Key key, boolean down) { active().focus.key(key, down); }
 }

@@ -8,7 +8,14 @@ public final class KindredProgressBar implements UiNode {
     private int value;
     private boolean percentage;
 
+    private final KindredTheme theme;
+
     public KindredProgressBar(String label, int maximum) {
+        this(KindredTheme.FOREST, label, maximum);
+    }
+
+    public KindredProgressBar(KindredTheme theme, String label, int maximum) {
+        this.theme = theme;
         if (maximum <= 0) throw new IllegalArgumentException("Maximum must be positive");
         this.label = label;
         this.maximum = maximum;
@@ -20,9 +27,9 @@ public final class KindredProgressBar implements UiNode {
 
     @Override public void paint(UiRenderer r, Bounds b) {
         double ratio = (double) value / maximum;
-        r.fill(b, 0xff243931);
-        r.fill(new Bounds(b.x(), b.y(), (int) Math.round(ratio * b.width()), b.height()), 0xff366654);
+        r.fill(b, theme.pressed());
+        r.fill(new Bounds(b.x(), b.y(), (int) Math.round(ratio * b.width()), b.height()), theme.surface());
         String amount = percentage ? Math.round(100 * ratio) + "%" : value + " / " + maximum;
-        r.centeredText(b, label + "     " + amount, 0xfffff2da);
+        r.centeredText(b, label + "     " + amount, theme.text());
     }
 }
