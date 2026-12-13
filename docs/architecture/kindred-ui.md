@@ -5,6 +5,9 @@ Run `./gradlew :ui-playground:run` with JDK 21 on a desktop. On Windows use
 if Gradle reports an invalid JDK path. Run `./gradlew :ui-core:test :ui-kindred:test :ui-playground:classes`
 to test behavior and compile the demo without a display.
 
+Press **F6** to cycle between fresh examples. See the [Playground roadmap](playground.md)
+for direct launch, registration, test cases and migration checkpoints.
+
 ## Skills playground
 
 [Playground](../../ui-playground/src/main/java/com/kindred/ui/playground/Playground.java)
@@ -35,9 +38,17 @@ accessibility adapter remain future work.
 Run `./gradlew :ui-playground:run --args="--dusk"` for the alternative palette.
 The default is Forest. Pass a KindredTheme into controls and windows at construction.
 
-UiNode.measure uses intrinsic height and the available width. UiColumn stacks
-children and UiRow distributes width evenly. UiSpacer reserves height in a column
-or one share in a row. UiBox adds padding and a background. WindowBase composes
+Rows default to equal shares and columns default to intrinsic heights.
+Use child.sized(UiSize.fixed(112)), child.sized(UiSize.wrap()) or
+child.sized(UiSize.fill()) on the main axis. Gaps reserve space first.
+Fixed and wrapped children shrink proportionally if they cannot fit. Fill
+children split the remainder. Zero-area targets drop out of input and painting.
+Use stage.arrange(new Bounds(x, y, width, height)) for vertical fill.
+Pass a text-width function to UiStage when measuring wrapped labels.
+Custom nodes should implement preferredWidth for horizontal wrap.
+Wrap sizes to a single line and does not break text into multiple lines.
+The arrange callback now uses UiLayout, which carries the font metrics.
+ UiBox adds padding and a background. WindowBase composes
 header, body and footer. Java2D clips text to each label. Long labels do not wrap.
 
 UiStage arranges each layer into ordered targets for painting and hit testing.
@@ -67,7 +78,7 @@ Each row is a proposed independently reviewable change. Keep the playground runn
 | Order | Work | Acceptance check |
 | --- | --- | --- |
 | 0 · Included | Retained button, renderer, skin, playground and behavior tests | Demonstrate pointer and keyboard activation without loading a level. |
-| 1 · Partial | Nested rows, columns, boxes and spacers included. Add intrinsic text measurement and wrapping | Replace manual demo coordinates. Resize and change labels without overlapping children. |
+| 1 · Partial | Nested rows, columns, boxes and spacers included. Main-axis sizing and single-line metrics included. Add multiline wrapping | Replace manual demo coordinates. Resize and change labels without overlapping children. |
 | 2 · Partial | Modal scopes included. Handle dynamic node removal and capture cancellation | Two overlapping buttons produce one action. Tab traverses visible enabled controls. Removal cancels capture. |
 | 2a · Accessibility | Add roles, names, values, state changes and a Java accessibility adapter | Verify keyboard and NVDA output for the checkbox and progress changes. |
 | 3 · Window | Slots and modal restoration included. Add scrollable body clipping and a title-bar close action | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |

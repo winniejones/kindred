@@ -4,12 +4,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 /** Only the top layer participates in pointer and keyboard routing. */
 public final class UiStage {
     private record Target(UiNode node, Bounds bounds) {}
 
-    private static final class Layer {
+    private final class Layer implements UiLayout {
         final UiNode root;
         final FocusManager focus = new FocusManager();
         final List<Target> targets = new ArrayList<>();
@@ -17,12 +18,28 @@ public final class UiStage {
 
         Layer(UiNode root) { this.root = root; }
 
-        void arrange(int x, int y, int width) {
+        @Override public int textWidth(String text) {
+            return metrics == null ? UiLayout.super.textWidth(text) : metrics.applyAsInt(text);
+        }
+
+        @Override public void accept(UiNode node, Bounds bounds) {
+            if (bounds.width() > 0 && bounds.height() > 0) targets.add(new Target(node, bounds));
+        }
+
+        void arrange(Bounds bounds) {
             targets.clear();
-            var size = root.measure(width);
-            root.arrange(new Bounds(x, y, size.width(), size.height()),
-                    (node, bounds) -> targets.add(new Target(node, bounds)));
+            root.arrange(bounds, this);
+            var previous = scope;
             scope = new FocusScope(targets.stream().flatMap(t -> t.node.activation().stream()).toList());
+            for (var control : previous.controls()) {
+                if (!scope.controls().contains(control)) {
+                    control.pointerMove(false);
+                    if (control.focused()) {
+                        focus.focus(null);
+                        focus.resume(scope);
+                    }
+                }
+            }
         }
     }
 
@@ -30,19 +47,36 @@ public final class UiStage {
     private ButtonBase captured;
     private Bounds area = new Bounds(0, 0, 0, 0);
 
-    public UiStage(UiNode root) { layers.add(new Layer(root)); }
+    private final ToIntFunction<String> metrics;
+
+    public UiStage(UiNode root) { this(root, null); }
+
+    public UiStage(UiNode root, ToIntFunction<String> metrics) {
+        this.metrics = metrics;
+        layers.add(new Layer(root));
+    }
 
     private Layer active() { return layers.getLast(); }
 
     public void arrange(int x, int y, int width) {
-        area = new Bounds(x, y, Math.max(0, width), layers.getFirst().root.height());
+        arrange(new Bounds(x, y, Math.max(0, width), layers.getFirst().root.measure(width).height()));
+    }
+
+    public void arrange(Bounds bounds) {
+        if (bounds.width() < 0 || bounds.height() < 0) throw new IllegalArgumentException("Negative area");
+        area = bounds;
         for (Layer layer : layers) layout(layer);
+        if (captured != null && !active().scope.controls().contains(captured)) captured = null;
     }
 
     private void layout(Layer layer) {
-        int inset = layer == layers.getFirst() ? 0 : Math.min(20, area.width() / 8);
-        layer.arrange(area.x() + inset, area.y() + (area.height() - layer.root.height()) / 2,
-                area.width() - 2 * inset);
+        if (layer == layers.getFirst()) {
+            layer.arrange(area);
+            return;
+        }
+        int inset = Math.min(20, area.width() / 8);
+        layer.arrange(new Bounds(area.x() + inset, area.y() + (area.height() - layer.root.height()) / 2,
+                area.width() - 2 * inset, layer.root.height()));
     }
 
     public void openModal(UiNode dialog) {

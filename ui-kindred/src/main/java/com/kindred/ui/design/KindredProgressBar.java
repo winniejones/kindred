@@ -32,4 +32,5 @@ public final class KindredProgressBar implements UiNode {
         String amount = percentage ? Math.round(100 * ratio) + "%" : value + " / " + maximum;
         r.centeredText(b, label + "     " + amount, theme.text());
     }
+    @Override public int preferredWidth(UiLayout layout) { return layout.textWidth(label + "     " + maximum + " / " + maximum) + 16; }
 }

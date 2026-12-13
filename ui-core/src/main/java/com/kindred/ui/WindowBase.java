@@ -1,7 +1,6 @@
 package com.kindred.ui;
 
 import java.util.List;
-import java.util.function.BiConsumer;
 
 public final class WindowBase implements UiNode {
     private final UiColumn slots;
@@ -12,7 +11,8 @@ public final class WindowBase implements UiNode {
 
     @Override public int height() { return slots.height(); }
 
-    @Override public void arrange(Bounds bounds, BiConsumer<UiNode, Bounds> place) {
+    @Override public void arrange(Bounds bounds, UiLayout place) {
         slots.arrange(bounds, place);
     }
+    @Override public int preferredWidth(UiLayout layout) { return slots.preferredWidth(layout); }
 }

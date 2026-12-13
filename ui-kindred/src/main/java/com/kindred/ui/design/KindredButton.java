@@ -1,6 +1,7 @@
 package com.kindred.ui.design;
 
 import com.kindred.ui.Bounds;
+import com.kindred.ui.UiLayout;
 import com.kindred.ui.ButtonBase;
 import com.kindred.ui.UiRenderer;
 
@@ -35,4 +36,5 @@ public final class KindredButton implements com.kindred.ui.UiNode {
                 bounds.width() - 4, bounds.height() - 4), surface);
         renderer.centeredText(bounds, label, control.enabled() ? theme.text() : theme.muted());
     }
+    @Override public int preferredWidth(UiLayout layout) { return layout.textWidth(label) + 32; }
 }

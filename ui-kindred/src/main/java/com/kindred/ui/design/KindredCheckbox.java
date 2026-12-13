@@ -39,4 +39,5 @@ public final class KindredCheckbox implements UiNode {
         if (checked) r.centeredText(box, "×", theme.text());
         r.centeredText(b, label, control.enabled() ? theme.text() : theme.muted());
     }
+    @Override public int preferredWidth(UiLayout layout) { return layout.textWidth(label) + 80; }
 }

@@ -1,17 +1,20 @@
 package com.kindred.ui;
 
 import java.util.Optional;
-import java.util.function.BiConsumer;
 
 /** Fixed intrinsic height, flexible width. Arrange emits paint and hit targets in order. */
 public interface UiNode {
     int height();
 
+    default UiNode sized(UiSize policy) { return new UiSized(policy, this); }
+    default UiSize size(boolean row) { return row ? UiSize.fill() : UiSize.wrap(); }
+    default int preferredWidth(UiLayout layout) { return 0; }
+
     default Bounds measure(int availableWidth) {
         return new Bounds(0, 0, Math.max(0, availableWidth), height());
     }
 
-    default void arrange(Bounds bounds, BiConsumer<UiNode, Bounds> place) {
+    default void arrange(Bounds bounds, UiLayout place) {
         place.accept(this, bounds);
     }
 

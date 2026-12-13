@@ -1,7 +1,6 @@
 package com.kindred.ui.design;
 
 import com.kindred.ui.*;
-import java.util.function.BiConsumer;
 
 public final class KindredWindow implements UiNode {
     private final UiBox frame;
@@ -14,7 +13,8 @@ public final class KindredWindow implements UiNode {
 
     @Override public int height() { return frame.height(); }
 
-    @Override public void arrange(Bounds bounds, BiConsumer<UiNode, Bounds> place) {
+    @Override public void arrange(Bounds bounds, UiLayout place) {
         frame.arrange(bounds, place);
     }
+    @Override public int preferredWidth(UiLayout layout) { return frame.preferredWidth(layout); }
 }

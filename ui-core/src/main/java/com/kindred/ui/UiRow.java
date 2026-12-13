@@ -1,9 +1,8 @@
 package com.kindred.ui;
 
 import java.util.List;
-import java.util.function.BiConsumer;
 
-/** Top-aligned equal shares. A spacer reserves one share. */
+/** Top aligned. Unsized children share the remaining width. */
 public record UiRow(int gap, List<UiNode> children) implements UiNode {
     public UiRow {
         children = List.copyOf(children);
@@ -16,15 +15,20 @@ public record UiRow(int gap, List<UiNode> children) implements UiNode {
         return children.stream().mapToInt(UiNode::height).max().orElse(0);
     }
 
-    @Override public void arrange(Bounds b, BiConsumer<UiNode, Bounds> place) {
-        int count = children.size();
-        int remaining = Math.max(0, b.width() - gap * (count - 1));
+    @Override public int preferredWidth(UiLayout layout) {
+        return children.stream().mapToInt(child -> child.size(true).mode() == UiSize.Mode.FIXED
+                ? child.size(true).pixels() : child.preferredWidth(layout)).sum()
+                + Math.max(0, children.size() - 1) * gap;
+    }
+
+    @Override public void arrange(Bounds b, UiLayout place) {
+        int spacing = UiSize.gap(gap, b.width(), children.size());
+        int[] widths = UiSize.allocate(children, b.width() - spacing * (children.size() - 1), true, place);
         int x = b.x();
-        for (var child : children) {
-            int width = remaining / count--;
-            child.arrange(new Bounds(x, b.y(), width, child.height()), place);
-            remaining -= width;
-            x += width + gap;
+        for (int i = 0; i < children.size(); i++) {
+            var child = children.get(i);
+            child.arrange(new Bounds(x, b.y(), widths[i], Math.min(b.height(), child.height())), place);
+            x += widths[i] + spacing;
         }
     }
 }
