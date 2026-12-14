@@ -23,4 +23,14 @@ public record Java2dRenderer(Graphics2D graphics) implements UiRenderer {
         graphics.drawString(text, x, y);
         graphics.setClip(previousClip);
     }
+
+    @Override public void clipped(Bounds clip, Runnable paint) {
+        var previous = graphics.getClip();
+        try {
+            graphics.clipRect(clip.x(), clip.y(), clip.width(), clip.height());
+            paint.run();
+        } finally {
+            graphics.setClip(previous);
+        }
+    }
 }

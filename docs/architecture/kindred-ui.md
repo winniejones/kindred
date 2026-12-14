@@ -56,6 +56,19 @@ Only the top layer routes input. Each layer retains a FocusManager and a scope
 in logical order. Use a separate control instance per placement. Call arrange
 before resume and after resizing. The demo panel owns Escape handling.
 
+## Vertical scrolling
+
+Place `new UiScrollArea(240, content)` inside a column. Use `.sized(UiSize.fill())`
+to occupy the available height. The child keeps its intrinsic height. Pass wheel
+movement in logical pixels to `stage.wheel(x, y, pixels)`. It returns true when
+an offset changes. Nested areas hand off to their parent at the edge.
+
+The stage uses the same intersected viewport for painting and pointer input.
+Offscreen controls stay in traversal order so keyboard focus can reveal them.
+Custom renderers must implement UiRenderer.clipped and restore the old clip.
+The current implementation lays out all rows on scroll. Virtualization and a
+draggable scrollbar remain future work.
+
 ## Boundaries
 
 | Module | Owns | Direct project dependencies |
@@ -81,7 +94,7 @@ Each row is a proposed independently reviewable change. Keep the playground runn
 | 1 · Partial | Nested rows, columns, boxes and spacers included. Main-axis sizing and single-line metrics included. Add multiline wrapping | Replace manual demo coordinates. Resize and change labels without overlapping children. |
 | 2 · Partial | Modal scopes included. Handle dynamic node removal and capture cancellation | Two overlapping buttons produce one action. Tab traverses visible enabled controls. Removal cancels capture. |
 | 2a · Accessibility | Add roles, names, values, state changes and a Java accessibility adapter | Verify keyboard and NVDA output for the checkbox and progress changes. |
-| 3 · Window | Slots and modal restoration included. Add scrollable body clipping and a title-bar close action | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |
+| 3 · Window | Slots and modal restoration included. Use UiScrollArea for long window bodies and add a title-bar close action | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |
 | 4 · Styling | Forest and Dusk colors and spacing included. Add typography tokens and live switching | Switch themes without changing control state or behavior. |
 | 5 · Integration | Adapt game input before player actions, migrate Skills then Options | Consumed clicks never reach combat or legacy panels. Verify scaling and window order. |
 | 6 · HUD | Migrate sidebar and stats through presenters, then minimap and chat | Verify player reassignment, chat focus, text entry and Forest Crisis feedback before retiring legacy code. |

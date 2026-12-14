@@ -11,7 +11,8 @@ interface Story {
 
     enum Entry {
         SKILLS("skills", "Skills", SkillsStory::new),
-        SIZING("sizing", "Layout sizing", SizingStory::new);
+        SIZING("sizing", "Layout sizing", SizingStory::new),
+        SCROLL("scroll", "Scroll area", ScrollStory::new);
 
         final String id;
         final String title;

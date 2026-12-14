@@ -4,16 +4,36 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.HashSet;
 import java.util.function.ToIntFunction;
 
 /** Only the top layer participates in pointer and keyboard routing. */
 public final class UiStage {
-    private record Target(UiNode node, Bounds bounds) {}
+    private record Viewport(UiScrollArea scroll, Bounds bounds, Bounds clip, Viewport parent) {}
+
+    private record Target(UiNode node, Bounds bounds, Viewport viewport) {
+        boolean contains(int x, int y) {
+            return bounds.contains(x, y) && (viewport == null || viewport.clip.contains(x, y));
+        }
+
+        void paint(UiRenderer renderer) {
+            if (viewport == null) {
+                node.paint(renderer, bounds);
+                return;
+            }
+            var visible = viewport.clip.intersect(bounds);
+            if (visible.width() > 0 && visible.height() > 0) {
+                renderer.clipped(viewport.clip, () -> node.paint(renderer, bounds));
+            }
+        }
+    }
 
     private final class Layer implements UiLayout {
         final UiNode root;
         final FocusManager focus = new FocusManager();
         final List<Target> targets = new ArrayList<>();
+        final List<Viewport> viewports = new ArrayList<>();
+        Viewport current;
         FocusScope scope = new FocusScope(List.of());
 
         Layer(UiNode root) { this.root = root; }
@@ -23,16 +43,31 @@ public final class UiStage {
         }
 
         @Override public void accept(UiNode node, Bounds bounds) {
-            if (bounds.width() > 0 && bounds.height() > 0) targets.add(new Target(node, bounds));
+            if (bounds.width() > 0 && bounds.height() > 0) targets.add(new Target(node, bounds, current));
+        }
+
+        @Override public void viewport(UiScrollArea scroll, Bounds bounds, Runnable children) {
+            var parent = current;
+            var clip = parent == null ? bounds : bounds.intersect(parent.clip);
+            current = new Viewport(scroll, bounds, clip, parent);
+            viewports.add(current);
+            try {
+                children.run();
+            } finally {
+                current = parent;
+            }
         }
 
         void arrange(Bounds bounds) {
+            viewports.clear();
             targets.clear();
             root.arrange(bounds, this);
             var previous = scope;
             scope = new FocusScope(targets.stream().flatMap(t -> t.node.activation().stream()).toList());
+            if (previous.equals(scope)) return;
+            var retained = new HashSet<>(scope.controls());
             for (var control : previous.controls()) {
-                if (!scope.controls().contains(control)) {
+                if (!retained.contains(control)) {
                     control.pointerMove(false);
                     if (control.focused()) {
                         focus.focus(null);
@@ -66,6 +101,7 @@ public final class UiStage {
         if (bounds.width() < 0 || bounds.height() < 0) throw new IllegalArgumentException("Negative area");
         area = bounds;
         for (Layer layer : layers) layout(layer);
+        revealFocus();
         if (captured != null && !active().scope.controls().contains(captured)) captured = null;
     }
 
@@ -97,24 +133,61 @@ public final class UiStage {
     public void paint(UiRenderer renderer) {
         for (Layer layer : layers) {
             if (layer != layers.getFirst()) renderer.fill(area, 0xbb081210);
-            for (var t : layer.targets) t.node.paint(renderer, t.bounds);
+            for (var t : layer.targets) t.paint(renderer);
         }
     }
 
     private ButtonBase hit(int x, int y) {
         for (var t : active().targets.reversed()) {
-            if (t.bounds.contains(x, y) && t.node.activation().isPresent()) {
+            if (t.contains(x, y) && t.node.activation().isPresent()) {
                 return t.node.activation().filter(ButtonBase::enabled).orElse(null);
             }
         }
         return null;
     }
 
-    public void traverse(boolean backwards) {
-        active().focus.traverse(active().scope, backwards);
+    public boolean wheel(int x, int y, int pixels) {
+        for (var viewport : active().viewports.reversed()) {
+            if (viewport.clip.contains(x, y) && viewport.scroll.scroll(pixels)) {
+                layout(active());
+                pointerMove(x, y);
+                return true;
+            }
+        }
+        return false;
     }
 
-    public void resume() { active().focus.resume(active().scope); }
+    private void revealFocus() {
+        for (var target : active().targets) {
+            if (target.viewport == null || !target.node.activation().map(ButtonBase::focused).orElse(false)) continue;
+            int y = target.bounds.y();
+            boolean changed = false;
+            for (var v = target.viewport; v != null; v = v.parent) {
+                int top = v.bounds.y();
+                int bottom = top + v.bounds.height();
+                int delta = y < top || target.bounds.height() > v.bounds.height()
+                        ? y - top : Math.max(0, y + target.bounds.height() - bottom);
+                int before = v.scroll.offset();
+                changed |= v.scroll.scroll(delta);
+                y -= v.scroll.offset() - before;
+            }
+            if (changed) {
+                active().scope.controls().forEach(c -> c.pointerMove(false));
+                layout(active());
+            }
+            return;
+        }
+    }
+
+    public void traverse(boolean backwards) {
+        active().focus.traverse(active().scope, backwards);
+        revealFocus();
+    }
+
+    public void resume() {
+        active().focus.resume(active().scope);
+        revealFocus();
+    }
 
     public void suspend() {
         active().focus.suspend();
@@ -143,5 +216,8 @@ public final class UiStage {
         pointerMove(x, y);
     }
 
-    public void key(ButtonBase.Key key, boolean down) { active().focus.key(key, down); }
+    public void key(ButtonBase.Key key, boolean down) {
+        revealFocus();
+        active().focus.key(key, down);
+    }
 }

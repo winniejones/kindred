@@ -58,6 +58,13 @@ public final class Playground extends JPanel {
         };
         addMouseListener(pointer);
         addMouseMotionListener(pointer);
+        addMouseWheelListener(e -> {
+            int pixels = (int) Math.round(e.getPreciseWheelRotation() * 48);
+            if (stage.wheel(e.getX(), e.getY(), pixels)) {
+                e.consume();
+                repaint();
+            }
+        });
         addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) { route(e, true); }
             @Override public void keyReleased(KeyEvent e) { route(e, false); }

@@ -11,7 +11,7 @@ From the repository root with JDK 21, use the Gradle wrapper.
 ```powershell
 .\gradlew.bat :ui-playground:run
 .\gradlew.bat :ui-playground:run --args="--story=sizing --dusk"
-.\gradlew.bat :ui-core:test :ui-kindred:test :ui-playground:classes
+.\gradlew.bat :ui-core:test :ui-java2d:test :ui-kindred:test :ui-playground:classes
 ```
 
 On Linux and macOS use ./gradlew. Press F6 to cycle. Switching suspends the
@@ -21,6 +21,14 @@ current stage and creates fresh data, including when leaving an open modal.
 | --- | --- | --- |
 | [skills](../../ui-playground/src/main/java/com/kindred/ui/playground/SkillsStory.java) | Practice to 40. Open Reset, Tab, Escape, reopen and confirm. | Disabled buttons leave traversal. Cancel has initial focus. Escape returns to Reset. Confirm resets to zero. |
 | [sizing](../../ui-playground/src/main/java/com/kindred/ui/playground/SizingStory.java) | Grow the window in both directions. | The first block stays 112 pixels wide. The next fits its label. Fill receives the rest. The second row splits evenly and the last panel grows vertically. |
+
+## Scroll example
+
+Run `./gradlew :ui-playground:run --args="--story=scroll"` or press F6 twice from Skills.
+[ScrollStory](../../ui-playground/src/main/java/com/kindred/ui/playground/ScrollStory.java)
+keeps the title and activation status outside a vertical viewport. Wheel over
+the list and click a partially visible entry. Only the visible part responds.
+Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 ## Add a story
 
@@ -37,7 +45,7 @@ suggested change with a check that a reviewer can repeat.
 
 | Priority | Deliverable | Acceptance check |
 | --- | --- | --- |
-| P0.1 | Add ScrollArea in core with viewport clipping, wheel input and keyboard reveal. Share clipping bounds with hit testing. | A list of 50 buttons scrolls. A clipped button cannot be clicked. Tab reveals the next focused item. The header stays fixed. |
+| P0.1 · Complete | UiScrollArea in core with viewport clipping, wheel input and keyboard reveal. Share clipping bounds with hit testing. | A list of 50 buttons scrolls. A clipped button cannot be clicked. Tab reveals the next focused item. The header stays fixed. |
 | P0.2 | Add a catalog shell in the desktop host. Group Foundations, Layout, Controls, Overlays and Game examples. Preserve stable IDs. | Search by title, navigate with arrows, Enter opens the selection. Escape clears search. F6 moves between navigation and preview once the sidebar replaces cycling. Typing in search does not trigger a preview action. |
 | P0.3 | Add standalone Button, Checkbox, Progress and Dialog variants with named initial states. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
 | P1.1 | Add editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
