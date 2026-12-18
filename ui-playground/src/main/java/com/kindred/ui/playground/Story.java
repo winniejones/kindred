@@ -10,17 +10,22 @@ interface Story {
     void arrange(int width, int height);
 
     enum Entry {
-        SKILLS("skills", "Skills", SkillsStory::new),
-        SIZING("sizing", "Layout sizing", SizingStory::new),
-        SCROLL("scroll", "Scroll area", ScrollStory::new);
+        COLORS("colors", "Colors", "Foundations", Samples::colors),
+        SIZING("sizing", "Layout sizing", "Layout", SizingStory::new),
+        SCROLL("scroll", "Scroll area", "Layout", ScrollStory::new),
+        BUTTONS("buttons", "Buttons", "Controls", Samples::buttons),
+        DIALOG("dialog", "Confirmation dialog", "Overlays", Samples::dialog),
+        SKILLS("skills", "Skills", "Game examples", SkillsStory::new);
 
         final String id;
         final String title;
+        final String group;
         final Factory factory;
 
-        Entry(String id, String title, Factory factory) {
+        Entry(String id, String title, String group, Factory factory) {
             this.id = id;
             this.title = title;
+            this.group = group;
             this.factory = factory;
         }
 

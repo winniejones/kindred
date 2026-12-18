@@ -5,7 +5,7 @@ Run `./gradlew :ui-playground:run` with JDK 21 on a desktop. On Windows use
 if Gradle reports an invalid JDK path. Run `./gradlew :ui-core:test :ui-kindred:test :ui-playground:classes`
 to test behavior and compile the demo without a display.
 
-Press **F6** to cycle between fresh examples. See the [Playground roadmap](playground.md)
+Press **F6** to switch between search and preview. See the [Playground roadmap](playground.md)
 for direct launch, registration, test cases and migration checkpoints.
 
 ## Skills playground

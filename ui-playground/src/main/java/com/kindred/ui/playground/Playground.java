@@ -14,7 +14,7 @@ public final class Playground extends JPanel {
     private Story.Entry entry;
     private UiStage stage;
 
-    private void select(Story.Entry next) {
+    void select(Story.Entry next) {
         if (stage != null) stage.suspend();
         entry = next;
         story = next.factory.create(theme, text -> getFontMetrics(getFont()).stringWidth(text));
@@ -24,7 +24,7 @@ public final class Playground extends JPanel {
         repaint();
     }
 
-    private Playground(KindredTheme theme, Story.Entry initial) {
+    Playground(KindredTheme theme, Story.Entry initial) {
         this.theme = theme;
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
@@ -71,12 +71,6 @@ public final class Playground extends JPanel {
 
             private void route(KeyEvent e, boolean down) {
                 switch (e.getKeyCode()) {
-                    case KeyEvent.VK_F6 -> {
-                        if (!down) {
-                            var entries = Story.Entry.values();
-                            select(entries[(entry.ordinal() + 1) % entries.length]);
-                        }
-                    }
                     case KeyEvent.VK_ESCAPE -> { if (down) stage.closeModal(); }
                     case KeyEvent.VK_TAB -> { if (down) stage.traverse(e.isShiftDown()); }
                     case KeyEvent.VK_SPACE -> stage.key(ButtonBase.Key.SPACE, down);
@@ -102,7 +96,7 @@ public final class Playground extends JPanel {
             var renderer = new Java2dRenderer(copy);
             stage.paint(renderer);
             renderer.centeredText(new Bounds(0, getHeight() - 44, getWidth(), 32),
-                    entry.title + "     ·     F6  Next example", theme.muted());
+                    entry.title + "     ·     F6  Browse catalog", theme.muted());
         } finally {
             copy.dispose();
         }
@@ -115,14 +109,14 @@ public final class Playground extends JPanel {
                 .findFirst().orElse(Story.Entry.SKILLS);
         SwingUtilities.invokeLater(() -> {
             var frame = new JFrame("Kindred UI Playground");
-            var view = new Playground(theme, initial);
+            var view = new Catalog(theme, initial);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setContentPane(view);
             frame.pack();
             frame.setMinimumSize(frame.getSize());
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
-            view.requestFocusInWindow();
+            view.preview.requestFocusInWindow();
         });
     }
 }
