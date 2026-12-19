@@ -10,6 +10,8 @@ import java.util.function.ToIntFunction;
 interface Story {
     UiStage stage();
 
+    StoryControls controls();
+
     void arrange(int width, int height);
 
     enum Entry {

@@ -3,7 +3,9 @@ package com.kindred.ui.design;
 import com.kindred.ui.*;
 
 public final class KindredProgressBar implements UiNode {
-    private final String label;
+    private String label;
+    public String label() { return label; }
+    public void setLabel(String label) { this.label = java.util.Objects.requireNonNull(label); }
     private final int maximum;
     private int value;
     private boolean percentage;
@@ -21,6 +23,8 @@ public final class KindredProgressBar implements UiNode {
         this.maximum = maximum;
     }
 
+    public int value() { return value; }
+    public int maximum() { return maximum; }
     public void setValue(int value) { this.value = Math.clamp(value, 0, maximum); }
     public void setPercentage(boolean enabled) { percentage = enabled; }
     @Override public int height() { return 36; }

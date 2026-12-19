@@ -9,7 +9,15 @@ public final class KindredDialog {
     /** Cancel receives initial focus. Actions run after restoring the parent scope. */
     public static void confirm(UiStage stage, KindredTheme theme, String title,
                                String message, String action, Runnable confirm) {
-        var cancel = new KindredButton(theme, "Cancel", stage::closeModal);
+        confirm(stage, theme, title, message, action, confirm, () -> {});
+    }
+
+    public static void confirm(UiStage stage, KindredTheme theme, String title,
+                               String message, String action, Runnable confirm, Runnable cancelled) {
+        var cancel = new KindredButton(theme, "Cancel", () -> {
+            stage.closeModal();
+            cancelled.run();
+        });
         var accept = new KindredButton(theme, action, () -> {
             stage.closeModal();
             confirm.run();

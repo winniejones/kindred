@@ -6,7 +6,9 @@ import com.kindred.ui.ButtonBase;
 import com.kindred.ui.UiRenderer;
 
 public final class KindredButton implements com.kindred.ui.UiNode {
-    private final String label;
+    private String label;
+    public String label() { return label; }
+    public void setLabel(String label) { this.label = java.util.Objects.requireNonNull(label); }
     private final ButtonBase control;
 
     private final KindredTheme theme;

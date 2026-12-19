@@ -5,9 +5,13 @@ import com.kindred.ui.design.*;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
-record Samples(UiStage stage, int height) implements Story {
+record Samples(UiStage stage, int height, StoryControls controls) implements Story {
     private static Samples sample(UiNode node, ToIntFunction<String> metrics) {
-        return new Samples(new UiStage(node, metrics), node.height());
+        return sample(node, metrics, new StoryControls());
+    }
+
+    private static Samples sample(UiNode node, ToIntFunction<String> metrics, StoryControls controls) {
+        return new Samples(new UiStage(node, metrics), node.height(), controls);
     }
 
     static Story colors(KindredTheme t, ToIntFunction<String> metrics) {
@@ -22,13 +26,27 @@ record Samples(UiStage stage, int height) implements Story {
     }
 
     static Story buttons(KindredTheme t, ToIntFunction<String> metrics) {
+        return button(t, metrics, false);
+    }
+
+    private static Story button(KindredTheme t, ToIntFunction<String> metrics, boolean disabled) {
+        var controls = new StoryControls();
         var count = new KindredProgressBar(t, "Cycle", 5);
-        var button = new KindredButton(t, "Advance cycle", new Runnable() {
-            private int clicks;
-            @Override public void run() { count.setValue(++clicks % 6); }
+        var button = new KindredButton(t, disabled ? "Save changes" : "Advance cycle", () -> {
+            count.setValue((count.value() + 1) % 6);
+            controls.emit("Activated · " + count.value());
         });
-        return sample(new UiColumn(t.gap(), List.of(count, button,
-                new KindredCheckbox(t, "Disable button", false, value -> button.control().setEnabled(!value)))), metrics);
+        button.control().setEnabled(!disabled);
+        var toggle = new KindredCheckbox(t, "Disable button", disabled, value -> {
+            button.control().setEnabled(!value);
+            controls.emit("Disabled · " + value);
+        });
+        controls.add(new StoryControls.Text("Label", button::label, button::setLabel));
+        controls.add(new StoryControls.Flag("Disabled", toggle::checked, value -> {
+            toggle.setChecked(value);
+            button.control().setEnabled(!value);
+        }));
+        return sample(new UiColumn(t.gap(), List.of(count, button, toggle)), metrics, controls);
     }
 
     static Story states(KindredTheme t, ToIntFunction<String> metrics) {
@@ -53,26 +71,40 @@ record Samples(UiStage stage, int height) implements Story {
     }
 
     static Story disabled(KindredTheme t, ToIntFunction<String> metrics) {
-        var button = new KindredButton(t, "Save changes", () -> {});
-        button.control().setEnabled(false);
-        return sample(new UiColumn(t.gap(), List.of(button,
-                new UiText("Disabled  ·  Skipped during keyboard navigation", t.muted(), 32))), metrics);
+        return button(t, metrics, true);
     }
 
     static Factory checkbox(boolean checked, boolean enabled) {
         return (theme, metrics) -> {
-            var checkbox = new KindredCheckbox(theme, "Show details", checked, value -> {});
-            checkbox.activation().orElseThrow().setEnabled(enabled);
-            return sample(checkbox, metrics);
+            var controls = new StoryControls();
+            var checkbox = new KindredCheckbox(theme, "Show details", checked,
+                    value -> controls.emit("Checked · " + value));
+            var activation = checkbox.activation().orElseThrow();
+            activation.setEnabled(enabled);
+            controls.add(new StoryControls.Text("Label", checkbox::label, checkbox::setLabel));
+            controls.add(new StoryControls.Flag("Checked", checkbox::checked, checkbox::setChecked));
+            controls.add(new StoryControls.Flag("Disabled", () -> !activation.enabled(),
+                    value -> activation.setEnabled(!value)));
+            return sample(checkbox, metrics, controls);
         };
     }
 
     static Factory progress(int initial) {
         return (theme, metrics) -> {
+            var controls = new StoryControls();
             var bar = new KindredProgressBar(theme, "Progress", 100);
             bar.setValue(initial);
-            return sample(new UiColumn(theme.gap(), List.of(bar,
-                    new KindredCheckbox(theme, "Show percentage", false, bar::setPercentage))), metrics);
+            var units = new KindredCheckbox(theme, "Show percentage", false, value -> {
+                bar.setPercentage(value);
+                controls.emit("Percentage · " + value);
+            });
+            controls.add(new StoryControls.Text("Label", bar::label, bar::setLabel));
+            controls.add(new StoryControls.Number("Value", bar.maximum(), bar::value, bar::setValue));
+            controls.add(new StoryControls.Flag("Show percentage", units::checked, value -> {
+                units.setChecked(value);
+                bar.setPercentage(value);
+            }));
+            return sample(new UiColumn(theme.gap(), List.of(bar, units)), metrics, controls);
         };
     }
 
@@ -87,14 +119,22 @@ record Samples(UiStage stage, int height) implements Story {
     private static Story dialog(KindredTheme t, ToIntFunction<String> metrics, boolean initiallyOpen) {
         class Example {
             final KindredProgressBar result = new KindredProgressBar(t, "Confirmed", 1);
-            final KindredButton open = new KindredButton(t, "Open dialog", this::show);
+            final KindredButton open = new KindredButton(t, "Open dialog", this::activate);
             final Samples view = sample(new UiColumn(t.gap(), List.of(
                     new UiSpacer(64), open, result, new UiSpacer(64))), metrics);
+
+            void activate() {
+                show();
+                view.controls().emit("Opened dialog");
+            }
 
             void show() {
                 result.setValue(0);
                 KindredDialog.confirm(view.stage(), t, "Confirm action?", "Escape returns to the preview.",
-                        "Confirm", () -> result.setValue(1));
+                        "Confirm", () -> {
+                            result.setValue(1);
+                            view.controls().emit("Confirmed");
+                        }, () -> view.controls().emit("Cancelled"));
             }
         }
         var example = new Example();

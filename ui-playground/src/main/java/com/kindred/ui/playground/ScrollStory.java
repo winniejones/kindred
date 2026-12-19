@@ -8,13 +8,18 @@ import java.util.function.ToIntFunction;
 
 final class ScrollStory implements Story {
     private final UiStage stage;
+    private final StoryControls controls = new StoryControls();
+    @Override public StoryControls controls() { return controls; }
     private int selected;
 
     ScrollStory(KindredTheme theme, ToIntFunction<String> metrics) {
         var entries = new ArrayList<UiNode>();
         for (int i = 1; i <= 50; i++) {
             int index = i;
-            entries.add(new KindredButton(theme, "Entry %02d".formatted(i), () -> selected = index));
+            entries.add(new KindredButton(theme, "Entry %02d".formatted(i), () -> {
+                selected = index;
+                controls.emit("Selected entry " + index);
+            }));
         }
         var scroll = new UiScrollArea(240, new UiColumn(6, entries));
         var status = new UiNode() {

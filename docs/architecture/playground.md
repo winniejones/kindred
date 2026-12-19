@@ -32,6 +32,31 @@ preview receive keys through separate focused components.
 | `buttons` | Advance the cycle, then disable the button. | Further activation is blocked while disabled. |
 | `dialog` | Open the dialog and confirm or cancel. | Only confirmation fills the indicator. |
 
+## Controls and actions
+
+Open `progress-partial` to try the inspector. Edit Label, adjust Value and toggle
+Show percentage. Using the checkbox in the preview also updates the inspector.
+F7 moves to the first editable property and returns to the preview from the
+inspector. When an example has no fields, F7 can focus Clear after an event.
+
+| Story | Editable properties |
+| --- | --- |
+| Buttons and disabled button | Label and disabled state |
+| Checkbox variants | Label, checked and disabled state |
+| Progress variants | Label, value and percentage display |
+| Skills | Tracking points |
+
+The Actions list keeps the latest 100 preview actions, newest first. Property
+edits update the component silently. Clear empties only the log. Ctrl+R and
+opening another story discard the old log and restore fresh component state.
+Static samples have no editable properties. Dialog and scroll examples log
+interactions without property editors.
+
+Use one StoryControls instance per story. Register Text, Flag and Number fields
+with getters and setters for the live component. Emit one event from each
+user action after state changes. Programmatic setters must avoid firing
+activation callbacks. Swing editors stay in Inspector.
+
 ## Component variants
 
 Use **Ctrl+R** in search or preview, or click **Reset preview**, to rebuild only
@@ -68,7 +93,7 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 ## Next milestones
 
-The next target is editable properties and an event log. Each row is a
+The next target is viewport presets and live theme selection. Each row is a
 suggested change with a check that a reviewer can repeat.
 
 | Priority | Deliverable | Acceptance check |
@@ -76,7 +101,7 @@ suggested change with a check that a reviewer can repeat.
 | P0.1 · Complete | UiScrollArea in core with viewport clipping, wheel input and keyboard reveal. Share clipping bounds with hit testing. | A list of 50 buttons scrolls. A clipped button cannot be clicked. Tab reveals the next focused item. The header stays fixed. |
 | P0.2 · Complete | Searchable catalog in the desktop host. Group Foundations, Layout, Controls, Overlays and Game examples. Preserve stable IDs. | Search by title, navigate with arrows, Enter opens the selection. Escape clears search. F6 moves between navigation and preview. Typing in search does not trigger a preview action. |
 | P0.3 · Complete | Directly addressable variants and isolated preview reset. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
-| P1.1 | Add editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
+| P1.1 · Complete | Editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
 | P1.2 | Add viewport presets, live theme selection and long localized labels. | Resize without losing selection. Theme changes preserve points. Long labels remain readable after multiline support lands. |
 | P1.3 | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
 | P1.4 | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |

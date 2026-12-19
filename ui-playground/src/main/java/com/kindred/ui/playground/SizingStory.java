@@ -7,6 +7,8 @@ import java.util.function.ToIntFunction;
 
 final class SizingStory implements Story {
     private final UiStage stage;
+    private final StoryControls controls = new StoryControls();
+    @Override public StoryControls controls() { return controls; }
 
     SizingStory(KindredTheme theme, ToIntFunction<String> metrics) {
         var mixed = new UiRow(theme.gap(), List.of(

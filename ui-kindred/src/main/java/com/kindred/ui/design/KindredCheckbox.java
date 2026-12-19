@@ -5,7 +5,9 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 public final class KindredCheckbox implements UiNode {
-    private final String label;
+    private String label;
+    public String label() { return label; }
+    public void setLabel(String label) { this.label = java.util.Objects.requireNonNull(label); }
     private final ButtonBase control;
     private boolean checked;
 
@@ -26,6 +28,7 @@ public final class KindredCheckbox implements UiNode {
     }
 
     public boolean checked() { return checked; }
+    public void setChecked(boolean value) { checked = value; }
     @Override public Optional<ButtonBase> activation() { return Optional.of(control); }
     @Override public int height() { return 40; }
 

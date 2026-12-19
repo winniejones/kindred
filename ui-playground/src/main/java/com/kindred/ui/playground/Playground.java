@@ -73,7 +73,7 @@ public final class Playground extends JPanel {
 
             private void route(KeyEvent e, boolean down) {
                 switch (e.getKeyCode()) {
-                    case KeyEvent.VK_ESCAPE -> { if (down) stage.closeModal(); }
+                    case KeyEvent.VK_ESCAPE -> { if (down && stage.closeModal()) story.controls().emit("Dismissed · Escape"); }
                     case KeyEvent.VK_TAB -> { if (down) stage.traverse(e.isShiftDown()); }
                     case KeyEvent.VK_SPACE -> stage.key(ButtonBase.Key.SPACE, down);
                     case KeyEvent.VK_ENTER -> stage.key(ButtonBase.Key.ENTER, down);
@@ -98,7 +98,7 @@ public final class Playground extends JPanel {
             var renderer = new Java2dRenderer(copy);
             stage.paint(renderer);
             renderer.centeredText(new Bounds(0, getHeight() - 44, getWidth(), 32),
-                    entry.title + "     ·     F6  Browse catalog", theme.muted());
+                    entry.title + "     ·     F6  Catalog     ·     F7  Controls", theme.muted());
         } finally {
             copy.dispose();
         }

@@ -12,6 +12,7 @@ import java.util.Locale;
 
 final class Catalog extends JPanel {
     final Playground preview;
+    final Inspector inspector;
     final JTextField search = new JTextField();
     private final JPanel rows = new JPanel();
     private final KindredTheme theme;
@@ -73,6 +74,15 @@ final class Catalog extends JPanel {
         workspace.add(toolbar, BorderLayout.NORTH);
         workspace.add(preview);
         add(workspace);
+        inspector = new Inspector(theme, preview);
+        add(inspector, BorderLayout.EAST);
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("ctrl R"), "reset");
+        getActionMap().put("reset", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) {
+                resetPreview();
+                preview.requestFocusInWindow();
+            }
+        });
         bind(search, "ctrl R", this::resetPreview);
         bind(preview, "ctrl R", this::resetPreview);
         bind(reset, "ctrl R", this::resetPreview);
@@ -90,6 +100,12 @@ final class Catalog extends JPanel {
         bind(search, "ESCAPE", () -> search.setText(""));
         bind(search, "ENTER", () -> {
             if (!matches.isEmpty()) open(matches.get(cursor));
+        });
+        bind(preview, "F7", inspector::focusEditor);
+        bind(search, "F7", inspector::focusEditor);
+        inspector.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F7"), "preview");
+        inspector.getActionMap().put("preview", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) { preview.requestFocusInWindow(); }
         });
         bind(search, "F6", preview::requestFocusInWindow);
         bind(preview, "F6", search::requestFocusInWindow);
@@ -113,6 +129,7 @@ final class Catalog extends JPanel {
 
     private void resetPreview() {
         preview.select(active);
+        inspector.attach();
     }
 
     Story.Entry activeEntry() { return active; }
@@ -136,6 +153,7 @@ final class Catalog extends JPanel {
         active = entry;
         cursor = matches.indexOf(entry);
         preview.select(entry);
+        inspector.attach();
         preview.requestFocusInWindow();
         refresh();
     }
