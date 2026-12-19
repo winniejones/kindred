@@ -31,7 +31,60 @@ record Samples(UiStage stage, int height) implements Story {
                 new KindredCheckbox(t, "Disable button", false, value -> button.control().setEnabled(!value)))), metrics);
     }
 
+    static Story states(KindredTheme t, ToIntFunction<String> metrics) {
+        return sample(new UiColumn(t.gap(), List.of(
+                new UiText("BUTTON    /    VISUAL STATES", t.accent(), 38),
+                snapshot(t, "Default", c -> {}),
+                snapshot(t, "Hovered", c -> c.pointerMove(true)),
+                snapshot(t, "Pressed", c -> c.pointerDown(true)),
+                snapshot(t, "Focused", c -> c.focus(true)),
+                snapshot(t, "Disabled", c -> c.setEnabled(false)),
+                new UiText("Static comparison  ·  Open Buttons to interact", t.muted(), 36))), metrics);
+    }
+
+    private static UiNode snapshot(KindredTheme t, String label, java.util.function.Consumer<ButtonBase> init) {
+        var button = new KindredButton(t, label, () -> {});
+        init.accept(button.control());
+        // Keep simulated focus and pointer capture out of the live traversal order.
+        return new UiNode() {
+            @Override public int height() { return button.height(); }
+            @Override public void paint(UiRenderer r, Bounds b) { button.paint(r, b); }
+        };
+    }
+
+    static Story disabled(KindredTheme t, ToIntFunction<String> metrics) {
+        var button = new KindredButton(t, "Save changes", () -> {});
+        button.control().setEnabled(false);
+        return sample(new UiColumn(t.gap(), List.of(button,
+                new UiText("Disabled  ·  Skipped during keyboard navigation", t.muted(), 32))), metrics);
+    }
+
+    static Factory checkbox(boolean checked, boolean enabled) {
+        return (theme, metrics) -> {
+            var checkbox = new KindredCheckbox(theme, "Show details", checked, value -> {});
+            checkbox.activation().orElseThrow().setEnabled(enabled);
+            return sample(checkbox, metrics);
+        };
+    }
+
+    static Factory progress(int initial) {
+        return (theme, metrics) -> {
+            var bar = new KindredProgressBar(theme, "Progress", 100);
+            bar.setValue(initial);
+            return sample(new UiColumn(theme.gap(), List.of(bar,
+                    new KindredCheckbox(theme, "Show percentage", false, bar::setPercentage))), metrics);
+        };
+    }
+
+    static Story confirmation(KindredTheme t, ToIntFunction<String> metrics) {
+        return dialog(t, metrics, true);
+    }
+
     static Story dialog(KindredTheme t, ToIntFunction<String> metrics) {
+        return dialog(t, metrics, false);
+    }
+
+    private static Story dialog(KindredTheme t, ToIntFunction<String> metrics, boolean initiallyOpen) {
         class Example {
             final KindredProgressBar result = new KindredProgressBar(t, "Confirmed", 1);
             final KindredButton open = new KindredButton(t, "Open dialog", this::show);
@@ -44,7 +97,9 @@ record Samples(UiStage stage, int height) implements Story {
                         "Confirm", () -> result.setValue(1));
             }
         }
-        return new Example().view;
+        var example = new Example();
+        if (initiallyOpen) example.show();
+        return example.view;
     }
 
     @Override public void arrange(int width, int available) {

@@ -52,7 +52,30 @@ final class Catalog extends JPanel {
         side.add(scroll);
         side.add(label("↑ ↓  Browse     Enter  Open", theme.muted(), 12), BorderLayout.SOUTH);
         add(side, BorderLayout.WEST);
-        add(preview);
+        var workspace = new JPanel(new BorderLayout());
+        var toolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 10));
+        toolbar.setBackground(new Color(theme.pressed()));
+        var reset = new JButton("Reset preview    Ctrl+R");
+        reset.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        reset.setBackground(new Color(theme.surface()));
+        reset.setForeground(new Color(theme.text()));
+        reset.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(
+                new Color(theme.border())), BorderFactory.createEmptyBorder(7, 12, 7, 12)));
+        reset.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) { reset.setForeground(new Color(theme.accent())); }
+            @Override public void focusLost(FocusEvent e) { reset.setForeground(new Color(theme.text())); }
+        });
+        reset.addActionListener(event -> {
+            resetPreview();
+            preview.requestFocusInWindow();
+        });
+        toolbar.add(reset);
+        workspace.add(toolbar, BorderLayout.NORTH);
+        workspace.add(preview);
+        add(workspace);
+        bind(search, "ctrl R", this::resetPreview);
+        bind(preview, "ctrl R", this::resetPreview);
+        bind(reset, "ctrl R", this::resetPreview);
         search.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { filter(); }
             public void removeUpdate(DocumentEvent e) { filter(); }
@@ -86,6 +109,10 @@ final class Catalog extends JPanel {
         component.getActionMap().put(key, new AbstractAction() {
             @Override public void actionPerformed(ActionEvent event) { action.run(); }
         });
+    }
+
+    private void resetPreview() {
+        preview.select(active);
     }
 
     Story.Entry activeEntry() { return active; }
@@ -143,7 +170,7 @@ final class Catalog extends JPanel {
                 }
             });
             rows.add(row);
-            if (highlight) SwingUtilities.invokeLater(() -> {
+            if (highlight || (!focused && entry == active)) SwingUtilities.invokeLater(() -> {
                 if (row.getParent() == rows) rows.scrollRectToVisible(row.getBounds());
             });
         }

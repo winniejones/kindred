@@ -32,6 +32,24 @@ preview receive keys through separate focused components.
 | `buttons` | Advance the cycle, then disable the button. | Further activation is blocked while disabled. |
 | `dialog` | Open the dialog and confirm or cancel. | Only confirmation fills the indicator. |
 
+## Component variants
+
+Use **Ctrl+R** in search or preview, or click **Reset preview**, to rebuild only
+the open example. The current theme, search query and catalog selection survive.
+Launch a variant directly with this command.
+
+```powershell
+.\gradlew.bat :ui-playground:run --args="--story=button-states --dusk"
+```
+
+| IDs | Initial state and interaction |
+| --- | --- |
+| `button-states` | Static comparison of default, hovered, pressed, focused and disabled. Use `buttons` for live input. |
+| `button-disabled` | Save changes is disabled and skipped during traversal. |
+| `checkbox`, `checkbox-checked`, `checkbox-disabled` | Starts unchecked, checked or checked and locked. Toggle with Space or click. |
+| `progress-empty`, `progress-partial`, `progress-complete` | Starts at 0, 60 or 100. Toggle percentage formatting independently. |
+| `dialog-open` | Starts with the confirmation modal open. Escape dismisses it. Reset opens it again. |
+
 ## Scroll example
 
 Run `./gradlew :ui-playground:run --args="--story=scroll"` or select Scroll area in Layout.
@@ -44,20 +62,20 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 1. Implement [Story](../../ui-playground/src/main/java/com/kindred/ui/playground/Story.java) in ui-playground. Take a KindredTheme and a ToIntFunction<String> for font metrics. Construct a fresh stage and fixture per instance.
 2. Return that stage from stage(). In arrange(width, height), place the root inside the supplied viewport. The host already reserved space for its footer. Keep input listeners and Swing out of the story.
-3. Register a stable lowercase ID, display title, group and factory in Story.Entry. Keep entries of a group together. See BUTTONS("buttons", "Buttons", "Controls", Samples::buttons).
+3. Register a stable lowercase ID, display title, group and factory in Story.Entry. Keep entries of a group together. Duplicate IDs fail registry initialization. See BUTTONS("buttons", "Buttons", "Controls", Samples::buttons).
 4. Launch by ID in Forest and Dusk. Resize, activate with pointer and keyboard, switch away while pressed and revisit. Verify initial state and focus. Put reusable behavior tests in the module that owns the behavior.
 5. Keep examples small. Add a separate story for a full workflow when it teaches something a component alone cannot demonstrate.
 
 ## Next milestones
 
-The next target is direct launch of individual component states. Each row is a
+The next target is editable properties and an event log. Each row is a
 suggested change with a check that a reviewer can repeat.
 
 | Priority | Deliverable | Acceptance check |
 | --- | --- | --- |
 | P0.1 · Complete | UiScrollArea in core with viewport clipping, wheel input and keyboard reveal. Share clipping bounds with hit testing. | A list of 50 buttons scrolls. A clipped button cannot be clicked. Tab reveals the next focused item. The header stays fixed. |
 | P0.2 · Complete | Searchable catalog in the desktop host. Group Foundations, Layout, Controls, Overlays and Game examples. Preserve stable IDs. | Search by title, navigate with arrows, Enter opens the selection. Escape clears search. F6 moves between navigation and preview. Typing in search does not trigger a preview action. |
-| P0.3 | Expand the Buttons and Confirmation dialog examples with separate Checkbox, Progress and Dialog variants with named initial states. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
+| P0.3 · Complete | Directly addressable variants and isolated preview reset. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
 | P1.1 | Add editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
 | P1.2 | Add viewport presets, live theme selection and long localized labels. | Resize without losing selection. Theme changes preserve points. Long labels remain readable after multiline support lands. |
 | P1.3 | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |

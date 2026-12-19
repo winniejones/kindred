@@ -57,4 +57,57 @@ class CatalogTest {
             }
         });
     }
+
+    @Test void duplicateIdsAreRejected() {
+        try {
+            Story.Entry.index(Story.Entry.BUTTONS, Story.Entry.BUTTONS);
+            throw new AssertionError("Accepted duplicate story ID");
+        } catch (IllegalStateException expected) {
+            assert expected.getMessage().contains("buttons");
+        }
+    }
+
+    @Test void resettingRestoresDialogWithoutClearingSearch() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var catalog = new Catalog(KindredTheme.DUSK, Story.Entry.CONFIRM);
+            catalog.preview.setSize(560, 500);
+            catalog.preview.doLayout();
+            var initial = catalog.preview.currentStory();
+            assert initial.stage().closeModal();
+            assert !initial.stage().closeModal();
+            catalog.search.setText("progress");
+            press(catalog.search, "ctrl R");
+            assert catalog.activeEntry() == Story.Entry.CONFIRM;
+            assert catalog.search.getText().equals("progress");
+            assert catalog.preview.currentStory() != initial;
+            assert catalog.preview.currentStory().stage().closeModal();
+        });
+    }
+
+    @Test void checkboxStateIsLocalToOnePreview() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var catalog = new Catalog(KindredTheme.FOREST, Story.Entry.CHECKBOX);
+            catalog.preview.setSize(560, 500);
+            catalog.preview.doLayout();
+            var original = pixels(catalog.preview);
+            var stage = catalog.preview.currentStory().stage();
+            stage.pointerDown(280, 234);
+            stage.pointerUp(280, 234);
+            stage.suspend();
+            assert !java.util.Arrays.equals(original, pixels(catalog.preview));
+            press(catalog.preview, "ctrl R");
+            assert java.util.Arrays.equals(original, pixels(catalog.preview));
+        });
+    }
+
+    private static int[] pixels(Playground view) {
+        var image = new BufferedImage(560, 500, BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        try {
+            view.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+        return image.getRGB(0, 0, 560, 500, null, 0, 560);
+    }
 }

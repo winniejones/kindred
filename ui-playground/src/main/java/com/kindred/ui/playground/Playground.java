@@ -14,6 +14,8 @@ public final class Playground extends JPanel {
     private Story.Entry entry;
     private UiStage stage;
 
+    Story currentStory() { return story; }
+
     void select(Story.Entry next) {
         if (stage != null) stage.suspend();
         entry = next;
