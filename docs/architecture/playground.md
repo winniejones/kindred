@@ -137,10 +137,32 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 4. Launch by ID in Forest and Dusk. Resize, activate with pointer and keyboard, switch away while pressed and revisit. Verify initial state and focus. Put reusable behavior tests in the module that owns the behavior.
 5. Keep examples small. Add a separate story for a full workflow when it teaches something a component alone cannot demonstrate.
 
+## Visual regression checks
+
+Run `./gradlew :ui-playground:visualTest` or `./gradlew :ui-playground:check`.
+On Windows use `gradlew.bat`. Each registered story starts fresh in Forest
+and Dusk. The test paints only the initial stage at 560 × 420, without the
+desktop host. Keep keyboard, pointer and state changes covered by interaction tests.
+
+The [runner](../../ui-playground/src/test/java/com/kindred/ui/playground/VisualSnapshots.java)
+uses headless Java 21 and a bundled 16 px DejaVu Sans subset without hinting
+([license](../../ui-playground/src/test/visual/LICENSE.txt)). Extend the font
+subset when introducing new characters. The PNGs were generated on Linux.
+Every pixel must match. If many stories show tiny text differences, check
+the JDK and platform before updating references.
+
+1. Compare the [expected PNGs](../../ui-playground/src/test/visual/expected)
+   with `ui-playground/build/reports/visual/actual/<theme>/<id>.png`.
+   For changed pixels, the matching file under `diff/` highlights them in pink.
+2. For intentional changes or new stories run
+   `./gradlew :ui-playground:updateVisualSnapshots`. This rewrites both themes.
+   Remove obsolete PNGs manually after checking renamed or removed IDs.
+3. Review both themes with `git status --short` and an image viewer.
+   Run the checks again and commit the reviewed images with the change.
+
 ## Next milestones
 
-The next target is repeatable visual regression testing. Each row is a
-suggested change with a check that a reviewer can repeat.
+The next target is in-context documentation for each story.
 
 | Priority | Deliverable | Acceptance check |
 | --- | --- | --- |
@@ -150,7 +172,7 @@ suggested change with a check that a reviewer can repeat.
 | P1.1 · Complete | Editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
 | P1.2 · Complete | Viewport presets, live theme selection and localized sample paragraphs. | Resize without losing selection. Theme changes preserve points. The labels example reflows at compact width. |
 | P1.3 · Complete | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
-| P1.4 | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
+| P1.4 · Complete | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
 | P2 | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |
 
 ## Game migration checkpoints

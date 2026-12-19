@@ -8,3 +8,23 @@ dependencies {
 application {
     mainClass = 'com.kindred.ui.playground.Playground'
 }
+
+def visualTask = { String taskName, String mode ->
+    tasks.register(taskName, JavaExec) {
+        group = 'verification'
+        description = mode == 'verify' ? 'Compare Playground stories against committed PNGs' :
+                'Regenerate Playground PNGs for review'
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'com.kindred.ui.playground.VisualSnapshots'
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+        systemProperty 'java.awt.headless', 'true'
+        args mode, file('src/test/visual'), layout.buildDirectory.dir('reports/visual').get().asFile
+    }
+}
+
+def visualTest = visualTask('visualTest', 'verify')
+visualTask('updateVisualSnapshots', 'update')
+tasks.named('check') { dependsOn visualTest }
