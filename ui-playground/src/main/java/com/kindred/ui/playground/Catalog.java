@@ -54,7 +54,7 @@ final class Catalog extends JPanel {
         side.add(label("↑ ↓  Browse     Enter  Open", theme.muted(), 12), BorderLayout.SOUTH);
         add(side, BorderLayout.WEST);
         var workspace = new JPanel(new BorderLayout());
-        var toolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 10));
+        var toolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         toolbar.setBackground(new Color(theme.pressed()));
         var reset = new JButton("Reset preview    Ctrl+R");
         reset.setUI(new javax.swing.plaf.basic.BasicButtonUI());
@@ -70,6 +70,20 @@ final class Catalog extends JPanel {
             resetPreview();
             preview.requestFocusInWindow();
         });
+        var palette = new JComboBox<>(new String[]{"Forest", "Dusk"});
+        palette.setSelectedIndex(theme == KindredTheme.DUSK ? 1 : 0);
+        palette.addActionListener(e -> preview.theme(palette.getSelectedIndex() == 0
+                ? KindredTheme.FOREST : KindredTheme.DUSK));
+        var viewport = new JComboBox<>(Viewport.Preset.values());
+        viewport.addActionListener(e -> preview.viewport((Viewport.Preset) viewport.getSelectedItem()));
+        var paletteLabel = label("Theme", theme.muted(), 12);
+        paletteLabel.setLabelFor(palette);
+        toolbar.add(paletteLabel);
+        toolbar.add(palette);
+        var viewportLabel = label("Viewport", theme.muted(), 12);
+        viewportLabel.setLabelFor(viewport);
+        toolbar.add(viewportLabel);
+        toolbar.add(viewport);
         toolbar.add(reset);
         workspace.add(toolbar, BorderLayout.NORTH);
         workspace.add(preview);

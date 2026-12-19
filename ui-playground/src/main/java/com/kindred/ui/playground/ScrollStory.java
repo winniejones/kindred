@@ -12,7 +12,7 @@ final class ScrollStory implements Story {
     @Override public StoryControls controls() { return controls; }
     private int selected;
 
-    ScrollStory(KindredTheme theme, ToIntFunction<String> metrics) {
+    ScrollStory(ThemeSource theme, ToIntFunction<String> metrics) {
         var entries = new ArrayList<UiNode>();
         for (int i = 1; i <= 50; i++) {
             int index = i;
@@ -30,9 +30,9 @@ final class ScrollStory implements Story {
             }
         };
         var body = new UiColumn(theme.gap(), List.of(
-                new UiText("SCROLL    /    50 ENTRIES", theme.accent(), 32),
+                new UiText("SCROLL    /    50 ENTRIES", theme::accent, 32),
                 scroll.sized(UiSize.fill()), status));
-        stage = new UiStage(new UiBox(theme.padding(), theme.panel(), body), metrics);
+        stage = new UiStage(new UiBox(theme.padding(), theme::panel, body), metrics);
     }
 
     @Override public UiStage stage() { return stage; }

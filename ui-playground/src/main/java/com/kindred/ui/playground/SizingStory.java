@@ -1,7 +1,7 @@
 package com.kindred.ui.playground;
 
 import com.kindred.ui.*;
-import com.kindred.ui.design.KindredTheme;
+import com.kindred.ui.design.ThemeSource;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
@@ -10,23 +10,23 @@ final class SizingStory implements Story {
     private final StoryControls controls = new StoryControls();
     @Override public StoryControls controls() { return controls; }
 
-    SizingStory(KindredTheme theme, ToIntFunction<String> metrics) {
+    SizingStory(ThemeSource theme, ToIntFunction<String> metrics) {
         var mixed = new UiRow(theme.gap(), List.of(
                 block("Fixed  112", theme).sized(UiSize.fixed(112)),
                 block("Wrap label", theme).sized(UiSize.wrap()),
                 block("Fill", theme).sized(UiSize.fill())));
         var equal = new UiRow(theme.gap(), List.of(block("Fill", theme), block("Fill", theme)));
         var content = new UiColumn(theme.gap(), List.of(
-                new UiText("LAYOUT    /    MAIN AXIS", theme.accent(), 40),
+                new UiText("LAYOUT    /    MAIN AXIS", theme::accent, 40),
                 mixed, equal,
-                new UiBox(8, theme.pressed(), new UiText("Vertical fill", theme.muted(), 32))
+                new UiBox(8, theme::pressed, new UiText("Vertical fill", theme::muted, 32))
                         .sized(UiSize.fill()),
-                new UiText("Resize the window to compare widths", theme.text(), 32)));
-        stage = new UiStage(new UiBox(theme.padding(), theme.panel(), content), metrics);
+                new UiText("Resize the window to compare widths", theme::text, 32)));
+        stage = new UiStage(new UiBox(theme.padding(), theme::panel, content), metrics);
     }
 
-    private static UiNode block(String label, KindredTheme theme) {
-        return new UiBox(12, theme.surface(), new UiText(label, theme.text(), 24));
+    private static UiNode block(String label, ThemeSource theme) {
+        return new UiBox(12, theme::surface, new UiText(label, theme::text, 24));
     }
 
     @Override public UiStage stage() { return stage; }

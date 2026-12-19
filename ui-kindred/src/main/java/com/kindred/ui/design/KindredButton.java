@@ -11,13 +11,13 @@ public final class KindredButton implements com.kindred.ui.UiNode {
     public void setLabel(String label) { this.label = java.util.Objects.requireNonNull(label); }
     private final ButtonBase control;
 
-    private final KindredTheme theme;
+    private final ThemeSource theme;
 
     public KindredButton(String label, Runnable onAction) {
         this(KindredTheme.FOREST, label, onAction);
     }
 
-    public KindredButton(KindredTheme theme, String label, Runnable onAction) {
+    public KindredButton(ThemeSource theme, String label, Runnable onAction) {
         this.theme = theme;
         this.label = label;
         control = new ButtonBase(onAction);

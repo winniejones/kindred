@@ -1,8 +1,16 @@
 package com.kindred.ui;
 
-public record UiText(String text, int color, int height) implements UiNode {
+import java.util.function.IntSupplier;
+
+public record UiText(String text, IntSupplier paintColor, int height) implements UiNode {
+    public UiText(String text, int color, int height) {
+        this(text, () -> color, height);
+    }
+
+    public int color() { return paintColor.getAsInt(); }
+
     @Override public void paint(UiRenderer renderer, Bounds bounds) {
-        renderer.centeredText(bounds, text, color);
+        renderer.centeredText(bounds, text, color());
     }
     @Override public int preferredWidth(UiLayout layout) { return layout.textWidth(text); }
 }

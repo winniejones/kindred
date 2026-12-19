@@ -18,9 +18,11 @@ class CatalogTest {
             var catalog = new Catalog(KindredTheme.FOREST, Story.Entry.SKILLS);
             catalog.search.setText("LAYOUT");
             press(catalog.search, "DOWN");
+            press(catalog.search, "DOWN");
             assert catalog.activeEntry() == Story.Entry.SKILLS;
             press(catalog.search, "ENTER");
             assert catalog.activeEntry() == Story.Entry.SCROLL;
+            press(catalog.search, "UP");
             press(catalog.search, "UP");
             press(catalog.search, "ENTER");
             assert catalog.activeEntry() == Story.Entry.SIZING;

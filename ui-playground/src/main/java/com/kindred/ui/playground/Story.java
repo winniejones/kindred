@@ -1,7 +1,7 @@
 package com.kindred.ui.playground;
 
 import com.kindred.ui.*;
-import com.kindred.ui.design.KindredTheme;
+import com.kindred.ui.design.ThemeSource;
 import java.util.Map;
 import java.util.Arrays;
 import java.util.stream.Collectors;
@@ -17,6 +17,7 @@ interface Story {
     enum Entry {
         COLORS("colors", "Colors", "Foundations", Samples::colors),
         SIZING("sizing", "Layout sizing", "Layout", SizingStory::new),
+        LABELS("labels", "Localized labels", "Layout", LabelsStory::new),
         SCROLL("scroll", "Scroll area", "Layout", ScrollStory::new),
         BUTTONS("buttons", "Buttons", "Controls", Samples::buttons),
         STATES("button-states", "Button states", "Controls", Samples::states),
@@ -56,6 +57,6 @@ interface Story {
     }
 
     interface Factory {
-        Story create(KindredTheme theme, ToIntFunction<String> metrics);
+        Story create(ThemeSource theme, ToIntFunction<String> metrics);
     }
 }

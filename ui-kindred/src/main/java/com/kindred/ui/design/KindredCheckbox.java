@@ -11,13 +11,13 @@ public final class KindredCheckbox implements UiNode {
     private final ButtonBase control;
     private boolean checked;
 
-    private final KindredTheme theme;
+    private final ThemeSource theme;
 
     public KindredCheckbox(String label, boolean initial, Consumer<Boolean> changed) {
         this(KindredTheme.FOREST, label, initial, changed);
     }
 
-    public KindredCheckbox(KindredTheme theme, String label, boolean initial, Consumer<Boolean> changed) {
+    public KindredCheckbox(ThemeSource theme, String label, boolean initial, Consumer<Boolean> changed) {
         this.theme = theme;
         this.label = label;
         checked = initial;

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 final class SkillsStory implements Story {
-    private final KindredTheme theme;
+    private final ThemeSource theme;
     private final KindredProgressBar tracking;
     private final KindredButton train;
     private final KindredButton reset;
@@ -35,7 +35,7 @@ final class SkillsStory implements Story {
         if (advance) stage.traverse(false);
     }
 
-    SkillsStory(KindredTheme theme, ToIntFunction<String> metrics) {
+    SkillsStory(ThemeSource theme, ToIntFunction<String> metrics) {
         this.theme = theme;
         tracking = new KindredProgressBar(theme, "Tracking", 40);
         train = new KindredButton(theme, "Practice  +5", () -> {
@@ -53,7 +53,7 @@ final class SkillsStory implements Story {
                         new UiSpacer(2),
                         new UiRow(theme.gap(), List.of(
                                 train.sized(UiSize.fill()), reset.sized(UiSize.wrap()))))),
-                new UiText("Tab / Shift+Tab     ·     Space / Enter     ·     Esc", theme.muted(), 32));
+                new UiText("Tab / Shift+Tab     ·     Space / Enter     ·     Esc", theme::muted, 32));
         stage = new UiStage(window, metrics);
 
         updatePoints(15);

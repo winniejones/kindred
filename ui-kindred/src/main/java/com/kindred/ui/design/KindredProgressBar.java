@@ -10,13 +10,13 @@ public final class KindredProgressBar implements UiNode {
     private int value;
     private boolean percentage;
 
-    private final KindredTheme theme;
+    private final ThemeSource theme;
 
     public KindredProgressBar(String label, int maximum) {
         this(KindredTheme.FOREST, label, maximum);
     }
 
-    public KindredProgressBar(KindredTheme theme, String label, int maximum) {
+    public KindredProgressBar(ThemeSource theme, String label, int maximum) {
         this.theme = theme;
         if (maximum <= 0) throw new IllegalArgumentException("Maximum must be positive");
         this.label = label;

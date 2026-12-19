@@ -32,6 +32,31 @@ preview receive keys through separate focused components.
 | `buttons` | Advance the cycle, then disable the button. | Further activation is blocked while disabled. |
 | `dialog` | Open the dialog and confirm or cancel. | Only confirmation fills the indicator. |
 
+## Theme and viewport
+
+The toolbar changes the preview only. The surrounding catalog retains the
+startup theme. Switch between Forest and Dusk while a confirmation is open.
+The same story, controls, dialog stack and action log remain mounted. Opening
+another example or resetting it keeps both toolbar selections.
+
+| Viewport | Logical pixels |
+| --- | --- |
+| Auto | Available preview area above the shortcut strip |
+| Compact | 480 × 400 |
+| Tablet | 800 × 600 |
+| HD | 1280 × 720 |
+
+Fixed sizes are centered and scaled down uniformly when needed. The pointer
+uses the inverse transform. These sizes simulate layout space, not device DPI.
+Use `--story=labels` to compare Swedish and German sentences at each width.
+This example wraps at word boundaries within a fixed paragraph height.
+Ordinary UiText labels remain single-line.
+
+For a new story, pass the supplied ThemeSource to controls. Use method
+references such as theme::text and theme::panel for paint-time colors.
+Both palettes currently share spacing. Layout tokens captured at construction
+would need remeasurement for themes with different spacing.
+
 ## Controls and actions
 
 Open `progress-partial` to try the inspector. Edit Label, adjust Value and toggle
@@ -85,7 +110,7 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 ## Add a story
 
-1. Implement [Story](../../ui-playground/src/main/java/com/kindred/ui/playground/Story.java) in ui-playground. Take a KindredTheme and a ToIntFunction<String> for font metrics. Construct a fresh stage and fixture per instance.
+1. Implement [Story](../../ui-playground/src/main/java/com/kindred/ui/playground/Story.java) in ui-playground. Take a ThemeSource and a ToIntFunction<String> for font metrics. Construct a fresh stage and fixture per instance.
 2. Return that stage from stage(). In arrange(width, height), place the root inside the supplied viewport. The host already reserved space for its footer. Keep input listeners and Swing out of the story.
 3. Register a stable lowercase ID, display title, group and factory in Story.Entry. Keep entries of a group together. Duplicate IDs fail registry initialization. See BUTTONS("buttons", "Buttons", "Controls", Samples::buttons).
 4. Launch by ID in Forest and Dusk. Resize, activate with pointer and keyboard, switch away while pressed and revisit. Verify initial state and focus. Put reusable behavior tests in the module that owns the behavior.
@@ -93,7 +118,7 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 ## Next milestones
 
-The next target is viewport presets and live theme selection. Each row is a
+The next target is the accessibility inspector. Each row is a
 suggested change with a check that a reviewer can repeat.
 
 | Priority | Deliverable | Acceptance check |
@@ -102,7 +127,7 @@ suggested change with a check that a reviewer can repeat.
 | P0.2 · Complete | Searchable catalog in the desktop host. Group Foundations, Layout, Controls, Overlays and Game examples. Preserve stable IDs. | Search by title, navigate with arrows, Enter opens the selection. Escape clears search. F6 moves between navigation and preview. Typing in search does not trigger a preview action. |
 | P0.3 · Complete | Directly addressable variants and isolated preview reset. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
 | P1.1 · Complete | Editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
-| P1.2 | Add viewport presets, live theme selection and long localized labels. | Resize without losing selection. Theme changes preserve points. Long labels remain readable after multiline support lands. |
+| P1.2 · Complete | Viewport presets, live theme selection and localized sample paragraphs. | Resize without losing selection. Theme changes preserve points. The labels example reflows at compact width. |
 | P1.3 | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
 | P1.4 | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
 | P2 | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |

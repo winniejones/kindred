@@ -9,7 +9,26 @@ import java.util.List;
 import javax.swing.*;
 
 public final class Playground extends JPanel {
-    private final KindredTheme theme;
+    private KindredTheme theme;
+    private Viewport.Preset preset = Viewport.Preset.AUTO;
+    private Viewport viewport = preset.fit(0, 0);
+
+    void theme(KindredTheme next) {
+        theme = next;
+        repaint();
+    }
+
+    void viewport(Viewport.Preset next) {
+        preset = next;
+        arrangePreview();
+        repaint();
+    }
+
+    private void arrangePreview() {
+        viewport = preset.fit(getWidth(), getHeight() - 32);
+        story.arrange(viewport.width(), viewport.height());
+    }
+
     private Story story;
     private Story.Entry entry;
     private UiStage stage;
@@ -19,9 +38,9 @@ public final class Playground extends JPanel {
     void select(Story.Entry next) {
         if (stage != null) stage.suspend();
         entry = next;
-        story = next.factory.create(theme, text -> getFontMetrics(getFont()).stringWidth(text));
+        story = next.factory.create(() -> theme, text -> getFontMetrics(getFont()).stringWidth(text));
         stage = story.stage();
-        story.arrange(getWidth(), getHeight() - 32);
+        arrangePreview();
         if (hasFocus()) stage.resume();
         repaint();
     }
@@ -31,7 +50,7 @@ public final class Playground extends JPanel {
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         setPreferredSize(new Dimension(560, 420));
-        setBackground(new Color(theme.pressed()));
+        setBackground(new Color(0x0b1115));
         setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         select(initial);
         addFocusListener(new FocusAdapter() {
@@ -40,7 +59,7 @@ public final class Playground extends JPanel {
         });
         var pointer = new MouseAdapter() {
             @Override public void mouseMoved(MouseEvent e) {
-                stage.pointerMove(e.getX(), e.getY());
+                stage.pointerMove(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
                 repaint();
             }
             @Override public void mouseDragged(MouseEvent e) { mouseMoved(e); }
@@ -49,12 +68,12 @@ public final class Playground extends JPanel {
             @Override public void mousePressed(MouseEvent e) {
                 if (!SwingUtilities.isLeftMouseButton(e)) return;
                 requestFocusInWindow();
-                stage.pointerDown(e.getX(), e.getY());
+                stage.pointerDown(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
                 repaint();
             }
 
             @Override public void mouseReleased(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) stage.pointerUp(e.getX(), e.getY());
+                if (SwingUtilities.isLeftMouseButton(e)) stage.pointerUp(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
                 repaint();
             }
         };
@@ -62,7 +81,7 @@ public final class Playground extends JPanel {
         addMouseMotionListener(pointer);
         addMouseWheelListener(e -> {
             int pixels = (int) Math.round(e.getPreciseWheelRotation() * 48);
-            if (stage.wheel(e.getX(), e.getY(), pixels)) {
+            if (stage.wheel(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()), pixels)) {
                 e.consume();
                 repaint();
             }
@@ -87,7 +106,7 @@ public final class Playground extends JPanel {
 
     @Override public void doLayout() {
         super.doLayout();
-        story.arrange(getWidth(), getHeight() - 32);
+        arrangePreview();
     }
 
     @Override protected void paintComponent(Graphics g) {
@@ -96,8 +115,18 @@ public final class Playground extends JPanel {
         try {
             copy.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             var renderer = new Java2dRenderer(copy);
-            stage.paint(renderer);
-            renderer.centeredText(new Bounds(0, getHeight() - 44, getWidth(), 32),
+            var canvas = (Graphics2D) copy.create();
+            try {
+                canvas.translate(viewport.x(), viewport.y());
+                canvas.scale(viewport.scale(), viewport.scale());
+                canvas.clipRect(0, 0, viewport.width(), viewport.height());
+                canvas.setColor(new Color(theme.pressed()));
+                canvas.fillRect(0, 0, viewport.width(), viewport.height());
+                stage.paint(new Java2dRenderer(canvas));
+            } finally {
+                canvas.dispose();
+            }
+            renderer.centeredText(new Bounds(0, getHeight() - 32, getWidth(), 32),
                     entry.title + "     ·     F6  Catalog     ·     F7  Controls", theme.muted());
         } finally {
             copy.dispose();
