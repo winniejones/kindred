@@ -115,6 +115,10 @@ final class Catalog extends JPanel {
         bind(search, "ENTER", () -> {
             if (!matches.isEmpty()) open(matches.get(cursor));
         });
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F8"), "inspect");
+        getActionMap().put("inspect", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) { inspector.inspect.doClick(0); }
+        });
         bind(preview, "F7", inspector::focusEditor);
         bind(search, "F7", inspector::focusEditor);
         inspector.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F7"), "preview");

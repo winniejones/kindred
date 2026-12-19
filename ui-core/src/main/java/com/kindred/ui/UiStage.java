@@ -130,6 +130,30 @@ public final class UiStage {
         return true;
     }
 
+    public UiInspection inspect(Bounds canvas) {
+        var items = new ArrayList<UiInspection.Item>();
+        int order = 0;
+        var layer = active();
+        for (var target : layer.targets) {
+            var control = target.node.activation().orElse(null);
+            var semantics = target.node.semantics();
+            if (semantics.role() == UiSemantics.Role.DECORATIVE) {
+                if (control == null) continue;
+                semantics = new UiSemantics(UiSemantics.Role.UNKNOWN, "");
+            }
+            if (layers.size() > 1 && target.node == layer.root
+                    && semantics.role() == UiSemantics.Role.WINDOW) {
+                semantics = new UiSemantics(UiSemantics.Role.DIALOG, semantics.name());
+            }
+            var visible = target.bounds.intersect(canvas);
+            if (target.viewport != null) visible = visible.intersect(target.viewport.clip);
+            items.add(new UiInspection.Item(semantics, target.bounds, visible,
+                    control != null && control.enabled() ? ++order : 0,
+                    control != null && control.focused(), control != null && !control.enabled()));
+        }
+        return new UiInspection(layers.size() - 1, items);
+    }
+
     public void paint(UiRenderer renderer) {
         for (Layer layer : layers) {
             if (layer != layers.getFirst()) renderer.fill(area, 0xbb081210);

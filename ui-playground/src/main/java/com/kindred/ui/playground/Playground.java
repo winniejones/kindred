@@ -15,18 +15,34 @@ public final class Playground extends JPanel {
 
     void theme(KindredTheme next) {
         theme = next;
-        repaint();
+        refresh();
     }
 
     void viewport(Viewport.Preset next) {
         preset = next;
         arrangePreview();
-        repaint();
+        refresh();
     }
 
     private void arrangePreview() {
         viewport = preset.fit(getWidth(), getHeight() - 32);
         story.arrange(viewport.width(), viewport.height());
+    }
+
+    private AccessibilityPanel inspection;
+
+    void inspect(AccessibilityPanel panel) {
+        inspection = panel;
+        refresh();
+    }
+
+    private UiInspection snapshot() {
+        return stage.inspect(new Bounds(0, 0, viewport.width(), viewport.height()));
+    }
+
+    private void refresh() {
+        if (inspection != null) inspection.showSnapshot(snapshot());
+        repaint();
     }
 
     private Story story;
@@ -42,7 +58,7 @@ public final class Playground extends JPanel {
         stage = story.stage();
         arrangePreview();
         if (hasFocus()) stage.resume();
-        repaint();
+        refresh();
     }
 
     Playground(KindredTheme theme, Story.Entry initial) {
@@ -54,27 +70,27 @@ public final class Playground extends JPanel {
         setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         select(initial);
         addFocusListener(new FocusAdapter() {
-            @Override public void focusGained(FocusEvent e) { stage.resume(); repaint(); }
-            @Override public void focusLost(FocusEvent e) { stage.suspend(); repaint(); }
+            @Override public void focusGained(FocusEvent e) { stage.resume(); refresh(); }
+            @Override public void focusLost(FocusEvent e) { stage.suspend(); refresh(); }
         });
         var pointer = new MouseAdapter() {
             @Override public void mouseMoved(MouseEvent e) {
                 stage.pointerMove(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
-                repaint();
+                refresh();
             }
             @Override public void mouseDragged(MouseEvent e) { mouseMoved(e); }
-            @Override public void mouseExited(MouseEvent e) { stage.pointerMove(-1, -1); repaint(); }
+            @Override public void mouseExited(MouseEvent e) { stage.pointerMove(-1, -1); refresh(); }
 
             @Override public void mousePressed(MouseEvent e) {
                 if (!SwingUtilities.isLeftMouseButton(e)) return;
                 requestFocusInWindow();
                 stage.pointerDown(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
-                repaint();
+                refresh();
             }
 
             @Override public void mouseReleased(MouseEvent e) {
                 if (SwingUtilities.isLeftMouseButton(e)) stage.pointerUp(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()));
-                repaint();
+                refresh();
             }
         };
         addMouseListener(pointer);
@@ -83,7 +99,7 @@ public final class Playground extends JPanel {
             int pixels = (int) Math.round(e.getPreciseWheelRotation() * 48);
             if (stage.wheel(viewport.logicalX(e.getX()), viewport.logicalY(e.getY()), pixels)) {
                 e.consume();
-                repaint();
+                refresh();
             }
         });
         addKeyListener(new KeyAdapter() {
@@ -99,7 +115,7 @@ public final class Playground extends JPanel {
                     default -> { return; }
                 }
                 e.consume();
-                repaint();
+                refresh();
             }
         });
     }
@@ -107,6 +123,7 @@ public final class Playground extends JPanel {
     @Override public void doLayout() {
         super.doLayout();
         arrangePreview();
+        if (inspection != null) inspection.showSnapshot(snapshot());
     }
 
     @Override protected void paintComponent(Graphics g) {
@@ -123,6 +140,7 @@ public final class Playground extends JPanel {
                 canvas.setColor(new Color(theme.pressed()));
                 canvas.fillRect(0, 0, viewport.width(), viewport.height());
                 stage.paint(new Java2dRenderer(canvas));
+                if (inspection != null) AccessibilityPanel.overlay(canvas, snapshot(), viewport.scale());
             } finally {
                 canvas.dispose();
             }

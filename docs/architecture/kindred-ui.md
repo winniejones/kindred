@@ -30,8 +30,10 @@ focus to Reset. When a focused action disables itself, this host advances focus.
 Swing traversal is disabled only on the dedicated single-surface demo panel.
 
 The gold outline indicates logical focus. Screen readers still see a Swing
-surface. Semantic roles, names, values, change notifications and a platform
-accessibility adapter remain future work.
+surface. UiNode.semantics supplies live role, name and value data. UiStage.inspect
+takes an immutable snapshot of the active layer and intersects targets with
+the logical canvas and scroll clips. F8 displays it in Playground. Platform
+change notifications and a Java accessibility adapter remain future work.
 
 ## Nested layout and themes
 
@@ -93,7 +95,7 @@ Each row is a proposed independently reviewable change. Keep the playground runn
 | 0 · Included | Retained button, renderer, skin, playground and behavior tests | Demonstrate pointer and keyboard activation without loading a level. |
 | 1 · Partial | Nested rows, columns, boxes and spacers included. Main-axis sizing and single-line metrics included. Add multiline wrapping | Replace manual demo coordinates. Resize and change labels without overlapping children. |
 | 2 · Partial | Modal scopes included. Handle dynamic node removal and capture cancellation | Two overlapping buttons produce one action. Tab traverses visible enabled controls. Removal cancels capture. |
-| 2a · Accessibility | Add roles, names, values, state changes and a Java accessibility adapter | Verify keyboard and NVDA output for the checkbox and progress changes. |
+| 2a · Accessibility | Connect existing semantics to platform state changes and a Java accessibility adapter | Verify keyboard and NVDA output for the checkbox and progress changes. |
 | 3 · Window | Slots and modal restoration included. Use UiScrollArea for long window bodies and add a title-bar close action | Skills opens and closes with keyboard and mouse. Content clipping leaves the close button interactive. |
 | 4 · Styling | Forest and Dusk colors and spacing included. Live preview colors included. Add typography tokens | Switch themes without changing control state or behavior. |
 | 5 · Integration | Adapt game input before player actions, migrate Skills then Options | Consumed clicks never reach combat or legacy panels. Verify scaling and window order. |

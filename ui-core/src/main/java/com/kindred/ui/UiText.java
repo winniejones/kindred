@@ -9,6 +9,10 @@ public record UiText(String text, IntSupplier paintColor, int height) implements
 
     public int color() { return paintColor.getAsInt(); }
 
+    @Override public UiSemantics semantics() {
+        return new UiSemantics(UiSemantics.Role.TEXT, text);
+    }
+
     @Override public void paint(UiRenderer renderer, Bounds bounds) {
         renderer.centeredText(bounds, text, color());
     }

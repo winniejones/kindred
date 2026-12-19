@@ -32,6 +32,10 @@ public final class KindredCheckbox implements UiNode {
     @Override public Optional<ButtonBase> activation() { return Optional.of(control); }
     @Override public int height() { return 40; }
 
+    @Override public UiSemantics semantics() {
+        return new UiSemantics(UiSemantics.Role.CHECKBOX, label, checked ? "checked" : "unchecked");
+    }
+
     @Override public void paint(UiRenderer r, Bounds b) {
         r.fill(b, control.focused() ? theme.accent() : theme.border());
         int color = control.pressed() ? theme.pressed() : control.hovered() ? theme.surface() : theme.panel();

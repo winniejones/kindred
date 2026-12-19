@@ -6,6 +6,8 @@ import java.util.Optional;
 public interface UiNode {
     int height();
 
+    default UiSemantics semantics() { return UiSemantics.DECORATIVE; }
+
     default UiNode sized(UiSize policy) { return new UiSized(policy, this); }
     default UiSize size(boolean row) { return row ? UiSize.fill() : UiSize.wrap(); }
     default int preferredWidth(UiLayout layout) { return 0; }

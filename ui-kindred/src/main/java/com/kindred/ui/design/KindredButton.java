@@ -1,5 +1,6 @@
 package com.kindred.ui.design;
 
+import com.kindred.ui.UiSemantics;
 import com.kindred.ui.Bounds;
 import com.kindred.ui.UiLayout;
 import com.kindred.ui.ButtonBase;
@@ -27,7 +28,11 @@ public final class KindredButton implements com.kindred.ui.UiNode {
     @Override public int height() { return 44; }
     @Override public java.util.Optional<ButtonBase> activation() { return java.util.Optional.of(control); }
 
-    public void paint(UiRenderer renderer, Bounds bounds) {
+    @Override public UiSemantics semantics() {
+        return new UiSemantics(UiSemantics.Role.BUTTON, label);
+    }
+
+    @Override public void paint(UiRenderer renderer, Bounds bounds) {
         int surface = theme.surface();
         if (!control.enabled()) surface = theme.disabled();
         else if (control.pressed()) surface = theme.pressed();

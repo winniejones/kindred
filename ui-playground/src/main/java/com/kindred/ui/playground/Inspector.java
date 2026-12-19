@@ -15,6 +15,7 @@ final class Inspector extends JPanel {
     private final List<Runnable> readers = new ArrayList<>();
     private JComponent firstEditor;
     final DefaultListModel<String> events = new DefaultListModel<>();
+    final JToggleButton inspect = new JToggleButton("Accessibility    F8");
     final JButton clear = new JButton("Clear");
     private StoryControls controls;
     private boolean syncing;
@@ -52,7 +53,25 @@ final class Inspector extends JPanel {
         var scroll = new JScrollPane(list);
         scroll.setBorder(null);
         log.add(scroll);
-        add(log);
+        var cards = new CardLayout();
+        var body = new JPanel(cards);
+        body.setOpaque(false);
+        var accessibility = new AccessibilityPanel(theme);
+        body.add(log, "actions");
+        body.add(accessibility, "inspection");
+        add(body);
+        inspect.setForeground(new Color(theme.text()));
+        inspect.setBackground(new Color(theme.surface()));
+        inspect.setUI(new javax.swing.plaf.basic.BasicToggleButtonUI());
+        inspect.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(
+                new Color(theme.border())), BorderFactory.createEmptyBorder(8, 4, 8, 4)));
+        inspect.addActionListener(event -> {
+            boolean on = inspect.isSelected();
+            cards.show(body, on ? "inspection" : "actions");
+            inspect.setText(on ? "Show actions    F8" : "Accessibility    F8");
+            preview.inspect(on ? accessibility : null);
+        });
+        add(inspect, BorderLayout.SOUTH);
         attach();
     }
 

@@ -29,6 +29,10 @@ public final class KindredProgressBar implements UiNode {
     public void setPercentage(boolean enabled) { percentage = enabled; }
     @Override public int height() { return 36; }
 
+    @Override public UiSemantics semantics() {
+        return new UiSemantics(UiSemantics.Role.PROGRESS, label, value + " / " + maximum);
+    }
+
     @Override public void paint(UiRenderer r, Bounds b) {
         double ratio = (double) value / maximum;
         r.fill(b, theme.pressed());

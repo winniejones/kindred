@@ -82,6 +82,27 @@ with getters and setters for the live component. Emit one event from each
 user action after state changes. Programmatic setters must avoid firing
 activation callbacks. Swing editors stay in Inspector.
 
+## Accessibility inspector
+
+Use F8 to toggle between Actions and Accessibility. The preview keeps its
+state and the action log continues recording. Use F8 while the preview has
+focus to inspect keyboard navigation without moving focus to the sidebar.
+
+- Cyan outlines mark visible semantic bounds. Numbers show enabled tab stops.
+  Gold marks keyboard focus. A red exclamation point flags a missing name.
+- The panel reports role, name, value and logical x, y, width and height.
+  Partially clipped targets also report visible bounds. Offscreen rows stay
+  in tab order and become visible when traversed.
+- Open `dialog-open` to inspect modal isolation. Only the top layer appears.
+  Escape restores the underlying scope.
+- Open `checkbox` and erase Label to exercise the missing-name warning.
+  Disable the checkbox and verify its tab number disappears.
+- Static button snapshots simulate appearance only. Use `buttons` for actual
+  focus and activation. Decorative paint operations have no semantic entry.
+
+These are developer diagnostics. Platform accessibility events, assistive
+technology integration and NVDA testing remain separate work.
+
 ## Component variants
 
 Use **Ctrl+R** in search or preview, or click **Reset preview**, to rebuild only
@@ -118,7 +139,7 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 
 ## Next milestones
 
-The next target is the accessibility inspector. Each row is a
+The next target is repeatable visual regression testing. Each row is a
 suggested change with a check that a reviewer can repeat.
 
 | Priority | Deliverable | Acceptance check |
@@ -128,7 +149,7 @@ suggested change with a check that a reviewer can repeat.
 | P0.3 · Complete | Directly addressable variants and isolated preview reset. | Launch disabled, empty, complete and confirmation cases directly. Reject duplicate IDs. Reset reconstructs only the active story. |
 | P1.1 · Complete | Editable controls for label, value, disabled and checked state. Show an event log with a clear action. | Editing values updates the preview. One activation produces one event. Reset restores defaults. |
 | P1.2 · Complete | Viewport presets, live theme selection and localized sample paragraphs. | Resize without losing selection. Theme changes preserve points. The labels example reflows at compact width. |
-| P1.3 | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
+| P1.3 · Complete | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
 | P1.4 | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
 | P2 | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |
 
