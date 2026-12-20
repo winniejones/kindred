@@ -28,7 +28,13 @@ stage.arrange(20, 20, 320);
 Arrange again on resize. UiStage shares row bounds across paint and pointer input.
 Tab and Shift+Tab wrap through enabled controls. Space and Enter activate on
 release. Check that dragging off cancels a press, and that reaching 40 moves
-focus to Reset. When a focused action disables itself, this host advances focus.
+focus to Reset. UiStage advances focus after an action disables its own control.
+After external enabled-state changes, call stage.reconcileFocus() once per batch.
+Layout already does this. A retained eligible control keeps focus. A disabled
+control yields to the next enabled control in tab order. An empty layout can
+recover at the first enabled control when targets return. Suspend the stage
+when focus leaves the host. Layout and modal changes then wait for resume().
+Explicit traversal or a direct press on a control also takes focus.
 Swing traversal is disabled only on the dedicated single-surface demo panel.
 
 The gold outline indicates logical focus. Screen readers still see a Swing
@@ -59,6 +65,20 @@ UiStage arranges each layer into ordered targets for painting and hit testing.
 Only the top layer routes input. Each layer retains a FocusManager and a scope
 in logical order. Use a separate control instance per placement. Call arrange
 before resume and after resizing. The demo panel owns Escape handling.
+
+## Constrained controls and dialogs
+
+KindredCheckbox keeps the mark inside its assigned bounds. Java2D shortens
+long labels with an ellipsis when it fits. The accessible name stays complete.
+At 32 logical pixels wide or less only the indicator or border fits.
+
+Use `stage.arrange(panel, canvas)` when the panel can extend beyond the host.
+The intersection limits modal placement. The one-argument overload uses the
+panel as the available canvas. Confirmation dialogs keep the action row
+outside the scrollable details in compact mode. With the default labels,
+allow at least 180 × 60 logical pixels. Below 140 wide or 48 high the dialog
+shows details only. Escape still closes it through the host. Enlarge the view
+to enable the actions again. Check translated labels at the intended size.
 
 ## Vertical scrolling
 

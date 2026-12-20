@@ -28,11 +28,8 @@ final class SkillsStory implements Story {
     private void updatePoints(int value) {
         points = Math.clamp(value, 0, 40);
         tracking.setValue(points);
-        boolean advance = (train.control().focused() && value >= 40)
-                || (reset.control().focused() && value == 0);
         train.control().setEnabled(value < 40);
         reset.control().setEnabled(value > 0);
-        if (advance) stage.traverse(false);
     }
 
     SkillsStory(ThemeSource theme, ToIntFunction<String> metrics) {
@@ -63,7 +60,8 @@ final class SkillsStory implements Story {
     @Override public UiStage stage() { return stage; }
 
     @Override public void arrange(int width, int height) {
-        int panelWidth = Math.min(640, Math.max(0, width - 48));
-        stage.arrange((width - panelWidth) / 2, (height - window.height()) / 2, panelWidth);
+        int panelWidth = Math.clamp(width - 48, Math.min(width, 180), 640);
+        var panel = new Bounds((width - panelWidth) / 2, (height - window.height()) / 2, panelWidth, window.height());
+        stage.arrange(panel, new Bounds(0, 0, width, height));
     }
 }
