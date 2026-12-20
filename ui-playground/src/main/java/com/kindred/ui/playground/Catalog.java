@@ -13,6 +13,8 @@ import java.util.Locale;
 final class Catalog extends JPanel {
     final Playground preview;
     final Inspector inspector;
+    final DocsPanel docs;
+    final JToggleButton help = new JToggleButton("Docs    F1");
     final JTextField search = new JTextField();
     private final JPanel rows = new JPanel();
     private final KindredTheme theme;
@@ -89,7 +91,36 @@ final class Catalog extends JPanel {
         workspace.add(preview);
         add(workspace);
         inspector = new Inspector(theme, preview);
-        add(inspector, BorderLayout.EAST);
+        docs = new DocsPanel(theme);
+        var tools = new JPanel(new BorderLayout());
+        tools.setPreferredSize(new Dimension(336, 520));
+        tools.setBackground(new Color(theme.panel()));
+        var cards = new CardLayout();
+        var pages = new JPanel(cards);
+        pages.add(inspector, "controls");
+        pages.add(docs, "docs");
+        help.setUI(new javax.swing.plaf.basic.BasicToggleButtonUI());
+        help.setBackground(new Color(theme.surface()));
+        help.setForeground(new Color(theme.text()));
+        help.setPreferredSize(new Dimension(336, 38));
+        help.addActionListener(event -> {
+            boolean reading = help.isSelected();
+            if (reading) docs.showEntry(active);
+            cards.show(pages, reading ? "docs" : "controls");
+            help.setText(reading ? "Back to controls    F1" : "Docs    F1");
+            if (reading) docs.content.requestFocusInWindow();
+            else preview.requestFocusInWindow();
+        });
+        tools.add(help, BorderLayout.NORTH);
+        tools.add(pages);
+        add(tools, BorderLayout.EAST);
+        getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F1"), "docs");
+        getActionMap().put("docs", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent event) { help.doClick(0); }
+        });
+        bind(docs.content, "ESCAPE", () -> help.doClick(0));
+        bind(docs.copy, "ESCAPE", () -> help.doClick(0));
+        bind(help, "ESCAPE", () -> { if (help.isSelected()) help.doClick(0); });
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("ctrl R"), "reset");
         getActionMap().put("reset", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent event) {
@@ -117,10 +148,17 @@ final class Catalog extends JPanel {
         });
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F8"), "inspect");
         getActionMap().put("inspect", new AbstractAction() {
-            @Override public void actionPerformed(ActionEvent event) { inspector.inspect.doClick(0); }
+            @Override public void actionPerformed(ActionEvent event) {
+                if (help.isSelected()) help.doClick(0);
+                inspector.inspect.doClick(0);
+            }
         });
-        bind(preview, "F7", inspector::focusEditor);
-        bind(search, "F7", inspector::focusEditor);
+        Runnable controls = () -> {
+            if (help.isSelected()) help.doClick(0);
+            inspector.focusEditor();
+        };
+        bind(preview, "F7", controls);
+        bind(search, "F7", controls);
         inspector.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke("F7"), "preview");
         inspector.getActionMap().put("preview", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent event) { preview.requestFocusInWindow(); }
@@ -171,6 +209,7 @@ final class Catalog extends JPanel {
         active = entry;
         cursor = matches.indexOf(entry);
         preview.select(entry);
+        if (help.isSelected()) docs.showEntry(entry);
         inspector.attach();
         preview.requestFocusInWindow();
         refresh();

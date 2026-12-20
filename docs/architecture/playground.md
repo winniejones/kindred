@@ -6,6 +6,19 @@ Use this desktop catalog to exercise components in isolation before integrating
 them into the game. It runs the real Java2D renderer with local sample data.
 The catalog belongs to ui-playground. The engine and the game can build without it.
 
+## Story documentation
+
+Press F1 or select Docs to read the active story alongside the live preview.
+Use Copy Java for the snippet or select individual lines. These are method-body
+examples using Java 21 with imports from `com.kindred.ui.*`,
+`com.kindred.ui.design.*` and `java.util.List`. The source section names the
+owning module, component and example file. Some examples isolate one part of
+a larger story, such as the percentage toggle in Skills.
+
+Filtering preserves the current documentation until you open a match. F1
+returns to the preview. Escape from the documentation closes only the panel,
+leaving an open preview dialog intact. F8 switches to accessibility inspection.
+
 ## Try the current stories
 
 From the repository root with JDK 21, use the Gradle wrapper.
@@ -137,7 +150,8 @@ Shift+Tab from the first entry reveals entry 50. Tab wraps back to entry 1.
 2. Return that stage from stage(). In arrange(width, height), place the root inside the supplied viewport. The host already reserved space for its footer. Keep input listeners and Swing out of the story.
 3. Register a stable lowercase ID, display title, group and factory in Story.Entry. Keep entries of a group together. Duplicate IDs fail registry initialization. See BUTTONS("buttons", "Buttons", "Controls", Samples::buttons).
 4. Launch by ID in Forest and Dusk. Resize, activate with pointer and keyboard, switch away while pressed and revisit. Verify initial state and focus. Put reusable behavior tests in the module that owns the behavior.
-5. Keep examples small. Add a separate story for a full workflow when it teaches something a component alone cannot demonstrate.
+5. Add the entry to the exhaustive switch in StoryDocs. Include a Java example, properties, events, keys, accessibility notes and source classes.
+6. Keep examples small. Add a separate story for a full workflow when it teaches something a component alone cannot demonstrate.
 
 ## Visual regression checks
 
@@ -164,7 +178,7 @@ the JDK and platform before updating references.
 
 ## Next milestones
 
-The next target is in-context documentation for each story.
+The next integration work is tracked in the [UI delivery plan](../roadmap/ui.md).
 
 | Priority | Deliverable | Acceptance check |
 | --- | --- | --- |
@@ -175,7 +189,7 @@ The next target is in-context documentation for each story.
 | P1.2 · Complete | Viewport presets, live theme selection and localized sample paragraphs. | Resize without losing selection. Theme changes preserve points. The labels example reflows at compact width. |
 | P1.3 · Complete | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
 | P1.4 · Complete | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
-| P2 | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |
+| P2 · Complete | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |
 
 ## Game migration checkpoints
 
