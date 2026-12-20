@@ -1,5 +1,7 @@
 # Kindred UI Playground
 
+See the [foundation review](../reviews/ui-foundations-review.md) and [cross-module delivery plan](../roadmap/ui.md) for priorities and integration gates.
+
 Use this desktop catalog to exercise components in isolation before integrating
 them into the game. It runs the real Java2D renderer with local sample data.
 The catalog belongs to ui-playground. The engine and the game can build without it.
