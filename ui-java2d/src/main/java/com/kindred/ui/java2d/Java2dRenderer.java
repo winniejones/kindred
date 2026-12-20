@@ -24,6 +24,25 @@ public record Java2dRenderer(Graphics2D graphics) implements UiRenderer {
         graphics.setClip(previousClip);
     }
 
+    @Override public void ellipsizedText(Bounds bounds, String text, int argb) {
+        var metrics = graphics.getFontMetrics();
+        if (metrics.stringWidth(text) <= bounds.width()) {
+            centeredText(bounds, text, argb);
+            return;
+        }
+        String suffix = metrics.getFont().canDisplay('…') ? "…" : "...";
+        if (metrics.stringWidth(suffix) > bounds.width()) return;
+        int low = 0;
+        int high = text.codePointCount(0, text.length());
+        while (low + 1 < high) {
+            int mid = low + (high - low) / 2;
+            String candidate = text.substring(0, text.offsetByCodePoints(0, mid)) + suffix;
+            if (metrics.stringWidth(candidate) <= bounds.width()) low = mid;
+            else high = mid;
+        }
+        centeredText(bounds, text.substring(0, text.offsetByCodePoints(0, low)) + suffix, argb);
+    }
+
     @Override public void clipped(Bounds clip, Runnable paint) {
         var previous = graphics.getClip();
         try {

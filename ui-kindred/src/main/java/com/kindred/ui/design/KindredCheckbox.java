@@ -39,12 +39,27 @@ public final class KindredCheckbox implements UiNode {
     @Override public void paint(UiRenderer r, Bounds b) {
         r.fill(b, control.focused() ? theme.accent() : theme.border());
         int color = control.pressed() ? theme.pressed() : control.hovered() ? theme.surface() : theme.panel();
+        if (b.width() <= 4 || b.height() <= 4) return;
         r.fill(new Bounds(b.x()+2, b.y()+2, b.width()-4, b.height()-4), color);
-        r.fill(new Bounds(b.x()+14, b.y()+10, 20, 20), theme.accent());
-        var box = new Bounds(b.x()+16, b.y()+12, 16, 16);
-        r.fill(box, color);
-        if (checked) r.centeredText(box, "×", theme.text());
-        r.centeredText(b, label, control.enabled() ? theme.text() : theme.muted());
+        int size = Math.min(20, Math.min(b.width(), b.height()) - 4);
+        boolean compact = b.width() < 200;
+        int x = b.x() + Math.min(compact ? 4 : 14, (b.width() - size) / 2);
+        int y = b.y() + (b.height() - size) / 2;
+        r.fill(new Bounds(x, y, size, size), theme.accent());
+        if (size > 4) {
+            var box = new Bounds(x+2, y+2, size-4, size-4);
+            if (size < 16 && checked) r.fill(box, theme.text());
+            else {
+                r.fill(box, color);
+                if (checked) r.centeredText(box, "×", theme.text());
+            }
+        }
+        int left = compact ? 28 : 40;
+        int right = compact ? 4 : 40;
+        if (b.width() > left + right) {
+            var text = new Bounds(b.x()+left, b.y(), b.width()-left-right, b.height());
+            r.ellipsizedText(text, label, control.enabled() ? theme.text() : theme.muted());
+        }
     }
     @Override public int preferredWidth(UiLayout layout) { return layout.textWidth(label) + 80; }
 }
