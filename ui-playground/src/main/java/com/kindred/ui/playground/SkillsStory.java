@@ -60,7 +60,8 @@ final class SkillsStory implements Story {
     @Override public UiStage stage() { return stage; }
 
     @Override public void arrange(int width, int height) {
-        int panelWidth = Math.min(640, Math.max(0, width - 48));
-        stage.arrange((width - panelWidth) / 2, (height - window.height()) / 2, panelWidth);
+        int panelWidth = Math.clamp(width - 48, Math.min(width, 180), 640);
+        var panel = new Bounds((width - panelWidth) / 2, (height - window.height()) / 2, panelWidth, window.height());
+        stage.arrange(panel, new Bounds(0, 0, width, height));
     }
 }

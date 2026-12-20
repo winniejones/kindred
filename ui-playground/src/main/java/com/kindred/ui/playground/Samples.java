@@ -151,7 +151,8 @@ record Samples(UiStage stage, int height, StoryControls controls) implements Sto
     }
 
     @Override public void arrange(int width, int available) {
-        int w = Math.max(0, Math.min(420, width - 48));
-        stage.arrange((width - w) / 2, (available - height) / 2, w);
+        int w = Math.clamp(width - 48, Math.min(width, 180), 420);
+        var panel = new Bounds((width - w) / 2, (available - height) / 2, w, height);
+        stage.arrange(panel, new Bounds(0, 0, width, available));
     }
 }

@@ -79,6 +79,7 @@ public final class UiStage {
     private boolean hasFocus;
     private ButtonBase captured;
     private Bounds area = new Bounds(0, 0, 0, 0);
+    private Bounds modalArea = area;
 
     private final ToIntFunction<String> metrics;
 
@@ -96,8 +97,14 @@ public final class UiStage {
     }
 
     public void arrange(Bounds bounds) {
-        if (bounds.width() < 0 || bounds.height() < 0) throw new IllegalArgumentException("Negative area");
+        arrange(bounds, bounds);
+    }
+
+    public void arrange(Bounds bounds, Bounds canvas) {
+        if (bounds.width() < 0 || bounds.height() < 0 || canvas.width() < 0 || canvas.height() < 0)
+            throw new IllegalArgumentException("Negative area");
         area = bounds;
+        modalArea = bounds.intersect(canvas);
         for (Layer layer : layers) layout(layer);
         reconcileFocus();
         if (captured != null && !active().scope.controls().contains(captured)) captured = null;
@@ -108,9 +115,10 @@ public final class UiStage {
             layer.arrange(area);
             return;
         }
-        int inset = Math.min(20, area.width() / 8);
-        layer.arrange(new Bounds(area.x() + inset, area.y() + (area.height() - layer.root.height()) / 2,
-                area.width() - 2 * inset, layer.root.height()));
+        int inset = Math.clamp((modalArea.width() - 180) / 2, 0, 20);
+        int height = Math.min(modalArea.height(), layer.root.height());
+        layer.arrange(new Bounds(modalArea.x() + inset, modalArea.y() + (modalArea.height() - height) / 2,
+                modalArea.width() - 2 * inset, height));
     }
 
     public void openModal(UiNode dialog) {
@@ -154,7 +162,7 @@ public final class UiStage {
 
     public void paint(UiRenderer renderer) {
         for (Layer layer : layers) {
-            if (layer != layers.getFirst()) renderer.fill(area, 0xbb081210);
+            if (layer != layers.getFirst()) renderer.fill(modalArea, 0xbb081210);
             for (var t : layer.targets) t.paint(renderer);
         }
     }

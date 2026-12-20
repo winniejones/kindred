@@ -59,4 +59,61 @@ class ConstrainedLayoutTest {
             graphics.dispose();
         }
     }
+
+    @Test void compactDialogKeepsBothActionsVisibleAcrossResize() {
+        var open = new KindredButton("Open", () -> {});
+        var stage = new UiStage(open);
+        var small = new Bounds(8, 6, 180, 60);
+        stage.arrange(new Bounds(0, 0, 400, 300));
+        stage.resume();
+        int[] calls = {0};
+        KindredDialog.confirm(stage, KindredTheme.FOREST, "Reset?", "Clear all points?", "Reset", () -> calls[0]++);
+        stage.traverse(false);
+        stage.arrange(small);
+        var buttons = stage.inspect(small).items().stream().filter(i -> i.tabOrder() > 0).toList();
+        assert buttons.size() == 2 && buttons.getLast().focused();
+        for (var item : buttons) {
+            assert item.bounds().equals(item.visible()) && item.visible().height() >= 24 : item;
+        }
+        stage.traverse(true);
+        assert stage.inspect(small).items().stream().anyMatch(i -> i.focused() && i.tabOrder() == 1);
+        var accept = buttons.getLast().bounds();
+        stage.pointerDown(accept.x()+2, accept.y()+2);
+        stage.pointerUp(accept.x()+2, accept.y()+2);
+        assert open.control().focused() && calls[0] == 1;
+    }
+
+    @Test void scrollingDetailsDoesNotMoveActionsAndTinyDialogBlocksConfirmation() {
+        var stage = new UiStage(new UiSpacer(48));
+        var b = new Bounds(0, 0, 180, 48);
+        stage.arrange(b);
+        stage.resume();
+        KindredDialog.confirm(stage, KindredTheme.DUSK, "Reset?", "Clear?", "Yes", () -> {
+            throw new AssertionError();
+        });
+        var before = stage.inspect(b).items().getLast();
+        assert stage.wheel(10, 10, 30);
+        assert stage.inspect(b).items().getLast().equals(before);
+        stage.arrange(new Bounds(0, 0, 100, 40));
+        assert stage.inspect(b).items().stream().noneMatch(i -> i.tabOrder() > 0);
+        stage.key(ButtonBase.Key.ENTER, true);
+        stage.key(ButtonBase.Key.ENTER, false);
+        assert stage.closeModal();
+    }
+
+    @Test void constrainedPreviewCanDismissAndRestore() {
+        var story = Story.Entry.CONFIRM.factory.create(KindredTheme.DUSK, String::length);
+        story.arrange(180, 60);
+        var stage = story.stage();
+        stage.resume();
+        var canvas = new Bounds(0, 0, 180, 60);
+        var items = stage.inspect(canvas).items();
+        assert items.stream().filter(i -> i.tabOrder() > 0 && i.bounds().equals(i.visible())).count() == 2;
+        story.arrange(0, 0);
+        assert stage.inspect(canvas).items().stream().noneMatch(UiInspection.Item::focused);
+        story.arrange(560, 420);
+        assert stage.inspect(new Bounds(0, 0, 560, 420)).items().stream().anyMatch(UiInspection.Item::focused);
+        assert stage.closeModal();
+        assert stage.inspect(new Bounds(0, 0, 560, 420)).items().stream().anyMatch(UiInspection.Item::focused);
+    }
 }

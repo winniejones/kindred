@@ -66,6 +66,20 @@ Only the top layer routes input. Each layer retains a FocusManager and a scope
 in logical order. Use a separate control instance per placement. Call arrange
 before resume and after resizing. The demo panel owns Escape handling.
 
+## Constrained controls and dialogs
+
+KindredCheckbox keeps the mark inside its assigned bounds. Java2D shortens
+long labels with an ellipsis when it fits. The accessible name stays complete.
+At 32 logical pixels wide or less only the indicator or border fits.
+
+Use `stage.arrange(panel, canvas)` when the panel can extend beyond the host.
+The intersection limits modal placement. The one-argument overload uses the
+panel as the available canvas. Confirmation dialogs keep the action row
+outside the scrollable details in compact mode. With the default labels,
+allow at least 180 × 60 logical pixels. Below 140 wide or 48 high the dialog
+shows details only. Escape still closes it through the host. Enlarge the view
+to enable the actions again. Check translated labels at the intended size.
+
 ## Vertical scrolling
 
 Place `new UiScrollArea(240, content)` inside a column. Use `.sized(UiSize.fill())`
