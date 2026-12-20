@@ -28,7 +28,13 @@ stage.arrange(20, 20, 320);
 Arrange again on resize. UiStage shares row bounds across paint and pointer input.
 Tab and Shift+Tab wrap through enabled controls. Space and Enter activate on
 release. Check that dragging off cancels a press, and that reaching 40 moves
-focus to Reset. When a focused action disables itself, this host advances focus.
+focus to Reset. UiStage advances focus after an action disables its own control.
+After external enabled-state changes, call stage.reconcileFocus() once per batch.
+Layout already does this. A retained eligible control keeps focus. A disabled
+control yields to the next enabled control in tab order. An empty layout can
+recover at the first enabled control when targets return. Suspend the stage
+when focus leaves the host. Layout and modal changes then wait for resume().
+Explicit traversal or a direct press on a control also takes focus.
 Swing traversal is disabled only on the dedicated single-surface demo panel.
 
 The gold outline indicates logical focus. Screen readers still see a Swing

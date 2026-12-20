@@ -71,6 +71,21 @@ class FocusRecoveryTest {
         assert third.control().focused() && !dialog.control().focused();
     }
 
+    @Test void externalUpdatesRespectHostFocusAndRevealTheSuccessor() {
+        var list = new UiStage(new UiScrollArea(44, new UiColumn(0, List.of(first, second))));
+        list.arrange(0, 0, 160);
+        list.resume();
+        first.control().setEnabled(false);
+        list.reconcileFocus();
+        assert second.control().focused();
+        var last = list.inspect(area).items().getLast();
+        assert last.visible().equals(last.bounds());
+        list.suspend();
+        first.control().setEnabled(true);
+        list.reconcileFocus();
+        assert list.inspect(area).items().stream().noneMatch(UiInspection.Item::focused);
+    }
+
     @Test void allDisabledWaitsForAnEligibleControl() {
         start();
         for (var button : List.of(first, second, third)) button.control().setEnabled(false);

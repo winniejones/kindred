@@ -28,11 +28,8 @@ final class SkillsStory implements Story {
     private void updatePoints(int value) {
         points = Math.clamp(value, 0, 40);
         tracking.setValue(points);
-        boolean advance = (train.control().focused() && value >= 40)
-                || (reset.control().focused() && value == 0);
         train.control().setEnabled(value < 40);
         reset.control().setEnabled(value > 0);
-        if (advance) stage.traverse(false);
     }
 
     SkillsStory(ThemeSource theme, ToIntFunction<String> metrics) {

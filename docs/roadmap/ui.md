@@ -7,8 +7,8 @@ Start with the [foundation review](../reviews/ui-foundations-review.md). The goa
 | Step | Scope | Exit check |
 | --- | --- | --- |
 | 0 · Reviewed | Capture findings and distinguish observed failures from integration risks. | R1–R6 have verification steps. No runtime change. |
-| 1a · Next | Fix R2 in a focused change. Commit failing cases before adjusting focus reconciliation. | Disable, collapse, restore, suspend and update behind a modal. Exactly one eligible control has focus when active and populated. No duplicate activation. |
-| 1b | Resolve R3 and R4 separately. | Verify constrained bounds, long strings and an open modal across resize. Include pointer and keyboard tests. |
+| 1a · Complete | Fix R2 in a focused change. Commit failing cases before adjusting focus reconciliation. | Disable, collapse, restore, suspend and update behind a modal. Exactly one eligible control has focus when active and populated. No duplicate activation. |
+| 1b · Next | Resolve R3 and R4 separately. | Verify constrained bounds, long strings and an open modal across resize. Include pointer and keyboard tests. |
 | 2 | Finish Playground P2 using one button and Skills first. Put usage, owning source, properties, events, keys and accessibility notes alongside examples. Extend to every registered ID. | Build a second consumer from the example. Test missing documentation and ensure help does not leak keys into the preview. |
 | 3a | Resolve R1 before game integration. Introduce one input route and a reversible UI coordinate transform. | Verify press ownership, scale, modal blocking, chat, focus loss and legacy coexistence in game. |
 | 3b | Introduce a shared Skills view with a game presenter and sample presenter. Address R5. Keep the existing panel selectable during validation. | Both hosts render the same view. Real values update without losing focus, scroll or selection. No sample commands reach game state. |

@@ -19,6 +19,10 @@ public final class FocusManager {
         else traverse(scope, false);
     }
 
+    boolean hasFocusedControl() {
+        return focused != null && focused.focused();
+    }
+
     public void suspend() {
         if (focused != null) focused.focus(false);
     }

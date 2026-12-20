@@ -69,6 +69,29 @@ class InspectorTest {
         });
     }
 
+    @Test void skillsRestoresFocusAfterKeyboardPracticeAndPointerConfirmation() {
+        var story = Story.Entry.SKILLS.factory.create(KindredTheme.FOREST, String::length);
+        story.arrange(560, 420);
+        var stage = story.stage();
+        var canvas = new com.kindred.ui.Bounds(0, 0, 560, 420);
+        stage.resume();
+        stage.traverse(false);
+        for (int i = 0; i < 5; i++) {
+            stage.key(ButtonBase.Key.ENTER, true);
+            stage.key(ButtonBase.Key.ENTER, false);
+        }
+        assert stage.inspect(canvas).items().stream()
+                .anyMatch(item -> item.focused() && item.semantics().name().equals("Reset progress"));
+        stage.key(ButtonBase.Key.ENTER, true);
+        stage.key(ButtonBase.Key.ENTER, false);
+        var confirm = stage.inspect(canvas).items().stream()
+                .filter(item -> item.tabOrder() == 2).findFirst().orElseThrow().bounds();
+        stage.pointerDown(confirm.x() + 2, confirm.y() + 2);
+        stage.pointerUp(confirm.x() + 2, confirm.y() + 2);
+        assert stage.inspect(canvas).items().stream()
+                .anyMatch(item -> item.focused() && item.semantics().name().equals("Show percentage"));
+    }
+
     @Test void practiceUpdatesSliderAndLogOnce() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var catalog = catalog(Story.Entry.SKILLS);
