@@ -1,5 +1,7 @@
 # Kindred UI foundations
 
+See the [foundation review](../reviews/ui-foundations-review.md) and [cross-module delivery plan](../roadmap/ui.md) for priorities and integration gates.
+
 Run `./gradlew :ui-playground:run` with JDK 21 on a desktop. On Windows use
 `.\gradlew.bat :ui-playground:run`. Check the Java home in gradle.properties
 if Gradle reports an invalid JDK path. Run `./gradlew :ui-core:test :ui-kindred:test :ui-playground:classes`
