@@ -1,0 +1,100 @@
+id: ENT-player
+name: Player
+description: The playable character in Forest Crisis, including movement, melee, Defeat, recovery and progression.
+attributes:
+  - { name: Level, type: integer, description: Starts at Level 1. }
+  - { name: XP, type: integer, description: Starts at 0 and tracks progress within the current level. }
+states:
+  - id: ST-player-active
+    name: Active Player
+    initial: true
+    status: implemented
+    source: [game/src/main/java/com/kindred/GameMain.java:273, engine/src/main/java/com/kindred/engine/entity/components/HealthComponent.java:12]
+  - id: ST-player-defeated
+    name: Defeat
+    status: implemented
+    source: [engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:126, game/src/main/java/com/kindred/GameMain.java:731]
+transitions:
+  - id: TR-player-start-melee
+    from: ST-player-active
+    to: ST-player-active
+    action: Start a melee attack with Space
+    roles: [ROLE-player]
+    guards: [The Player is not already attacking, the cooldown has expired and the slash animation is available.]
+    effects:
+      - Resolve one attack in the current game update, using positions before ordinary Player movement. Each living opponent in range takes the attack's damage, regardless of facing or intervening tiles.
+      - The slash effect uses the Player's facing. The attack starts a cooldown, and walking input is suppressed on subsequent updates until the effect finishes.
+    status: implemented
+    source:
+      - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:52
+      - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:79
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:47
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:183
+      - engine/src/main/java/com/kindred/engine/entity/systems/AnimationSystem.java:50
+      - game/src/main/java/com/kindred/GameMain.java:497
+  - id: TR-player-defeat
+    from: ST-player-active
+    to: ST-player-defeated
+    action: Take damage that reduces health to zero
+    roles: [ROLE-player]
+    guards: [Damage reduces remaining health to zero]
+    effects: [The character is incapacitated and stops moving until automatic recovery.]
+    status: implemented
+    source:
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:99
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:126
+      - game/src/main/java/com/kindred/GameMain.java:501
+  - id: TR-player-recover-at-safe-place
+    from: ST-player-defeated
+    to: ST-player-active
+    action: Recover automatically at the Safe Place
+    roles: [ROLE-player]
+    guards: [The Player has a known position and health value. Health is zero or the Player is already marked as defeated.]
+    effects:
+      - The same character returns at 50% of maximum health in the same game update, with movement and attack capabilities restored.
+      - Active Wolf contact breaks and any ongoing healing from Food ends.
+      - Spend one Bandage if available, otherwise one Food if available, otherwise nothing. The chat reports the cost.
+      - Discovered signs, completed actions, Predator Defeat progress, XP, level and essential equipment are not reset.
+      - Returning does not claim or refill the emergency cache.
+    status: implemented
+    source:
+      - game/src/main/java/com/kindred/GameMain.java:501
+      - game/src/main/java/com/kindred/GameMain.java:731
+      - game/src/main/java/com/kindred/GameMain.java:799
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:77
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:150
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:106
+  - id: TR-player-earn-combat-xp
+    from: ST-player-active
+    to: ST-player-active
+    action: Contribute damage to a defeated opponent worth XP
+    roles: [ROLE-player]
+    guards: [The opponent is defeated with a positive XP reward and the Player dealt some of the recorded damage.]
+    effects:
+      - The Player receives a share proportional to recorded damage, rounded to the nearest whole XP with a minimum of one.
+      - No XP is granted just for landing a hit or defeating a zero-XP opponent.
+    status: implemented
+    source:
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:115
+      - engine/src/main/java/com/kindred/engine/entity/systems/ExperienceSystem.java:39
+      - engine/src/main/java/com/kindred/engine/entity/systems/ExperienceSystem.java:66
+  - id: TR-player-level-up
+    from: ST-player-active
+    to: ST-player-active
+    action: Reach the next XP threshold
+    roles: [ROLE-player]
+    guards: [Awarded XP brings the total for the current level up to or beyond the threshold.]
+    effects:
+      - Level increases automatically, and XP above the threshold carries over. The first threshold is 100 XP and the threshold from Level 2 to Level 3 is 150 XP.
+      - After the level-up is processed, Strength, Dexterity, Intelligence and Vitality increase by one, maximum health is recalculated and health is restored to full.
+      - If a single update crosses multiple thresholds, the level advances for each threshold but the base stat increase is applied once for that update.
+    status: implemented
+    source:
+      - engine/src/main/java/com/kindred/engine/entity/components/ExperienceComponent.java:10
+      - engine/src/main/java/com/kindred/engine/entity/components/ExperienceComponent.java:35
+      - engine/src/main/java/com/kindred/engine/entity/systems/ExperienceSystem.java:76
+      - engine/src/main/java/com/kindred/engine/entity/core/EntityManager.java:55
+      - engine/src/main/java/com/kindred/engine/entity/systems/StatCalculationSystem.java:33
+      - engine/src/main/java/com/kindred/engine/entity/systems/StatCalculationSystem.java:103
+      - game/src/main/java/com/kindred/GameMain.java:505

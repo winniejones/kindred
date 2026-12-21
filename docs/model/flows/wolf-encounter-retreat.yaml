@@ -1,0 +1,30 @@
+id: FLOW-wolf-encounter-retreat
+name: Recognize and break Wolf contact
+actor: ROLE-player
+goal: Read the warning, escape pursuit without fighting and let the Wolf return home
+trigger: Approach one of the three Wolves inside the Threat Zone.
+steps:
+  - "Enter the yellow warning area. A line appears in the chat before the Wolf pursues → TR-wolf-warn"
+  - "Go into the orange contact area after the warning. The Wolf starts pursuing and can attack if it gets close enough → TR-wolf-pursue"
+  - "Leave the red Threat Zone or reach the green Safe Place. The chat reports that the wolf fell back → TR-wolf-break-contact"
+  - "Stay outside the Threat Zone or inside the Safe Place until the Wolf is back at its starting point → TR-wolf-return-home"
+alternatives:
+  - If the Player goes directly into the orange area, warning still comes first, but pursuit can begin on the next update. There is no separate grace period.
+  - The Player can leave while still in the warning phase and avoid being pursued.
+  - Re-entering the Threat Zone outside the Safe Place before the return completes pauses the return. The returning Wolf does not resume pursuit.
+  - Recovering from a Defeat puts the Player at the Safe Place and breaks active contact.
+transitions: [TR-wolf-warn, TR-wolf-pursue, TR-wolf-break-contact, TR-wolf-return-home, TR-wolf-break-contact-by-distance]
+features: [FEAT-forest-crisis-greybox]
+status: discrepancy
+discrepancy: 'The spec calls for “sound, movement, and warning behavior” at the first encounter and for environmental cues without relying on “heavy UI markers”. The greybox uses colored outlines and chat text for the warning, with no warning sound or Wolf movement at the warning stage.'
+intended_source: "docs/specs/forest-crisis-vertical-slice.md:40,43–44"
+user_note: Watch the colored outlines and the chat. The first warning is shown as text, not played as a sound.
+source:
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:19
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:26
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:106
+  - game/src/main/java/com/kindred/GameMain.java:683
+  - game/src/main/java/com/kindred/GameMain.java:731
+  - game/src/main/java/com/kindred/GameMain.java:814
+  - game/src/main/java/com/kindred/GameMain.java:834

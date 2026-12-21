@@ -1,0 +1,24 @@
+id: FLOW-player-melee
+name: Attack with the Player's melee swing
+actor: ROLE-player
+goal: Understand when an attack starts, what it hits and when walking resumes
+trigger: Press or hold Space during normal play.
+steps:
+  - "Space starts a swing when the Player is not already attacking and the cooldown has expired → TR-player-start-melee"
+  - The swing shows a directional effect, but the damage check is circular. In the default game the attack deals 10 damage to each eligible living enemy within 45 world pixels. Facing, the slash graphic and intervening terrain are not checked for the hit.
+  - Walking resumes after the slash effect ends. Holding Space can start another swing once both the effect and the configured half-second cooldown are over.
+alternatives:
+  - A swing with no enemy in range still shows the effect and starts the cooldown. Non-enemy characters are not targets of the Player's attack.
+  - If the slash animation data for the current direction is unavailable, the attack does not start.
+features: [FEAT-player-movement-melee]
+status: implemented
+source:
+  - engine/src/main/java/com/kindred/engine/input/Keyboard.java:21
+  - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:79
+  - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:35
+  - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:65
+  - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:183
+  - engine/src/main/java/com/kindred/engine/entity/systems/AnimationSystem.java:50
+  - engine/src/main/java/com/kindred/engine/entity/systems/RenderSystem.java:89
+  - game/src/main/java/com/kindred/GameMain.java:282
+  - game/src/main/java/com/kindred/GameMain.java:497

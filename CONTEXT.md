@@ -10,6 +10,9 @@ A short, locally playable segment that proves Kindred's core experience through 
 **Player**:
 The person-controlled character whose growth, choices, and understanding drive the local story. The player is locally rooted in the village but remains lightly defined so future character creation is not constrained.
 
+**Active Player**:
+The Player outside Defeat, able to continue play.
+
 **Player Address**:
 NPCs address the player through tone and relational words such as neighbor, child, or one of the village, without using a fixed player name in the vertical slice.
 _Avoid_: Fixed protagonist name
@@ -124,6 +127,9 @@ An environmental sign showing that predators are moving from the forest edge tow
 A dangerous forest predator acting from hunger, territory, and disrupted habitat rather than malice.
 _Avoid_: Evil monster
 
+**Wolf Encounter States**:
+Wolf at Home is the initial state. Warning Wolf gives the Player a warning before pursuit. Pursuing Wolf follows the Player. Returning Wolf has broken contact and is heading back. Defeated Wolf no longer takes part in the encounter.
+
 **Threat Zone**:
 An area where a predator may detect, pursue, and attack the player until contact is broken.
 
@@ -148,6 +154,9 @@ _Avoid_: Temporary feedback
 
 **Crisis Outcome**:
 The village area's resulting state after the player has handled the immediate danger through combat, root-cause resolution, or a combination of both.
+
+**Outcome Readiness**:
+Eligibility for a Crisis Outcome, distinct from concluding the crisis. No Outcome Readiness means none of the conditions are met; Combat Outcome Readiness, Mixed Outcome Readiness, and Balance Outcome Readiness name the respective eligible outcome.
 
 **Combat Outcome**:
 A crisis outcome where the player removes the immediate predator threat through combat while the root cause remains.

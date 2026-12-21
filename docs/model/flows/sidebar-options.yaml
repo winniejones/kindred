@@ -1,0 +1,27 @@
+id: FLOW-sidebar-options
+name: Open and close Options
+actor: ROLE-player
+goal: Know what the Options button does in the desktop game
+trigger: Click Options in the right-hand sidebar during play.
+preconditions: ["The desktop game is running, rather than the separate UI Playground."]
+steps:
+  - Options starts closed. Click the Options button to open the panel below the sidebar buttons.
+  - The panel has an Options title and an X close button, but no settings to view or change. Opening it does not pause the game.
+  - Click Options again to close the panel. No setting is applied or saved.
+alternatives:
+  - Clicking X also closes the panel and resets the Options button to its unselected state.
+  - Options and Skills can be open at the same time. The most recently opened panel is placed below the other one.
+  - Closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately.
+features: [FEAT-sidebar-options]
+status: implemented
+source:
+  - game/build.gradle:6
+  - game/src/main/java/com/kindred/GameMain.java:180
+  - game/src/main/java/com/kindred/GameMain.java:492
+  - engine/src/main/java/com/kindred/engine/ui/layout/DefaultGameUILayout.java:39
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:73
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:101
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:162
+  - engine/src/main/java/com/kindred/engine/ui/UIWindowPanel.java:43
+  - engine/src/main/java/com/kindred/engine/ui/UIWindowPanel.java:59
+  - engine/src/main/java/com/kindred/engine/ui/UIButton.java:156

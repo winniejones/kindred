@@ -1,0 +1,29 @@
+id: FLOW-player-movement
+name: Walk through the Forest Crisis map
+actor: ROLE-player
+goal: Move on walkable terrain and understand what blocks the Player
+trigger: Hold a movement key during play.
+preconditions: [Chat input is not focused for a new gameplay key press.]
+steps:
+  - Use WASD or the arrow keys to walk. Combining a horizontal and vertical direction moves diagonally.
+  - If a map tile blocks the Player's collision box, the blocked direction is limited but the other direction can still move along the obstacle.
+  - The camera follows the Player and stops panning at the level edges.
+alternatives:
+  - Diagonal movement is faster than movement along one axis on open ground because each axis applies the same step independently.
+  - The Shepherd and trail markers, the colored zone outlines and the three Wolves do not block Player walking like solid terrain. A Wolf can still hit a Player who walks close to it while it is pursuing.
+  - Once an attack is underway, walking input does not move the Player until the slash effect finishes. A movement step can still happen on the update that starts the attack.
+features: [FEAT-player-movement-melee]
+status: implemented
+source:
+  - engine/src/main/java/com/kindred/engine/input/Keyboard.java:21
+  - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:52
+  - engine/src/main/java/com/kindred/engine/entity/systems/CollisionSystem.java:55
+  - engine/src/main/java/com/kindred/engine/entity/systems/CollisionSystem.java:168
+  - engine/src/main/java/com/kindred/engine/entity/systems/CollisionSystem.java:247
+  - engine/src/main/java/com/kindred/engine/entity/systems/MovementSystem.java:16
+  - engine/src/main/java/com/kindred/engine/entity/systems/CameraSystem.java:33
+  - game/src/main/java/com/kindred/GameMain.java:497
+  - game/src/main/java/com/kindred/GameMain.java:644
+  - game/src/main/java/com/kindred/GameMain.java:673
+  - game/src/main/java/com/kindred/GameMain.java:834
+  - game/src/main/java/com/kindred/GameMain.java:984

@@ -1,0 +1,76 @@
+- id: FEAT-forest-crisis-greybox
+  name: Forest Crisis greybox
+  description: The desktop scenario for the first Local Crisis, including its implemented entry and incomplete resolution.
+  entry: { route: "./gradlew :game:run" }
+  flows:
+    - FLOW-forest-crisis-investigate
+    - FLOW-wolf-encounter-retreat
+    - FLOW-forest-crisis-wolf-defeats
+    - FLOW-player-defeat-recovery
+    - FLOW-player-recovery-supplies
+    - FLOW-player-progression
+    - FLOW-forest-crisis-free-text
+    - FLOW-forest-crisis-conclusion
+  status: implemented
+  source:
+    - game/build.gradle:6
+    - game/src/main/java/com/kindred/GameMain.java:123
+    - game/src/main/java/com/kindred/GameMain.java:151
+  trace:
+    components: [GameMain, ForestCrisisGreybox, ForestCrisisWolfEncounter, ForestCrisisState, ForestCrisisRecoveryResources, ForestCrisisResourceInput, ExperienceSystem, StatCalculationSystem, PlayerStatsPanel]
+    tests: [ForestCrisisGreyboxTest, ForestCrisisGreyboxLevelTest, ForestCrisisWolfEncounterTest, ForestCrisisWolfAttackTest, ForestCrisisStateTest, ForestCrisisRecoveryResourcesTest, ForestCrisisResourceInputTest]
+    verification: ["Static source review; listed tests and desktop playtest not run", docs/playtests/forest-crisis-greybox.md]
+
+- id: FEAT-sidebar-minimap
+  name: Minimap placeholder
+  description: Visible space reserved for a minimap without an interactive map or markers.
+  entry: { route: "Desktop sidebar, above Player stats" }
+  flows: [FLOW-sidebar-minimap]
+  status: implemented
+  source:
+    - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:57
+    - engine/src/main/java/com/kindred/engine/ui/panels/MinimapPanel.java:10
+  trace:
+    components: [DefaultGameUILayout, SidebarWidget, MinimapPanel, UIPanel]
+    verification: ["Static source review; desktop display not checked in a running game"]
+
+- id: FEAT-sidebar-options
+  name: Options
+  description: Show or hide the empty Options panel in the desktop game.
+  entry: { menu: Options, route: "Desktop sidebar" }
+  flows: [FLOW-sidebar-options]
+  status: implemented
+  source:
+    - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:78
+    - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:101
+    - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:170
+  trace:
+    components: [GameMain, DefaultGameUILayout, SidebarWidget, UIWindowPanel, UIButton]
+    verification: ["Static source review; Options not opened in a running game"]
+
+- id: FEAT-game-chat
+  name: Local game chat
+  description: Show recent world feedback and echo the Player's submitted text in the desktop game.
+  entry: { route: "Desktop chat panel; Ctrl+Enter or click the input field" }
+  flows: [FLOW-game-chat]
+  status: implemented
+  source:
+    - engine/src/main/java/com/kindred/engine/ui/layout/DefaultGameUILayout.java:39
+    - engine/src/main/java/com/kindred/engine/ui/widgets/ChatWidget.java:26
+    - game/src/main/java/com/kindred/GameMain.java:519
+  trace:
+    components: [GameMain, DefaultGameUILayout, ChatWidget, UITextInput, UIChatDisplay, Keyboard]
+    verification: ["Static source review; focus, submission, history and the held-key risk were not exercised in a running game", docs/reviews/ui-foundations-review.md]
+
+- id: FEAT-player-movement-melee
+  name: Player movement and melee
+  description: Move through the level with terrain collision and use the Player's melee swing.
+  entry: { route: "Desktop playfield; WASD, arrows and Space" }
+  flows: [FLOW-player-movement, FLOW-player-melee]
+  status: implemented
+  source:
+    - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:52
+    - game/src/main/java/com/kindred/GameMain.java:497
+  trace:
+    components: [Keyboard, PlayerInputSystem, CollisionSystem, MovementSystem, CombatSystem, AnimationSystem, CameraSystem]
+    verification: ["Static source review; movement, collisions and melee were not exercised in a running game"]

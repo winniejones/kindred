@@ -1,0 +1,36 @@
+id: FLOW-game-chat
+name: Enter and read local chat
+actor: ROLE-player
+goal: Enter a line, return to game controls and understand which recent lines can be read
+trigger: Focus the chat input with Ctrl+Enter or click in the input field.
+steps:
+  - Type one line. The input appends characters at the end and accepts up to 50; Backspace removes the last character.
+  - "Press Enter. The game echoes the text as the Player's line (You: in English), clears the field when it processes the submission and leaves focus in the chat."
+  - Press Escape or Ctrl+Enter again, or click outside the field, to return keyboard input to the game. Losing focus does not clear an unsubmitted draft.
+  - Read the newest lines at the bottom of the chat. It retains at most 15 entries for the session, shared by Player lines and world feedback.
+alternatives:
+  - Submitting an empty line still adds the Player prefix to the chat.
+  - Only entries that fit vertically are shown. Long lines are clipped rather than wrapped, and there is no scrolling back to older entries.
+  - While focused, new movement and attack key presses go to chat rather than to the Player controls. E, B and F do not perform their world actions. The world simulation keeps running.
+errors:
+  - A movement or attack key pressed before focusing chat may stay active if released while chat has focus. The release is not passed to the game controls in this case.
+features: [FEAT-game-chat]
+status: implemented
+source:
+  - game/src/main/java/com/kindred/GameMain.java:492
+  - game/src/main/java/com/kindred/GameMain.java:519
+  - game/src/main/java/com/kindred/GameMain.java:867
+  - game/src/main/java/com/kindred/GameMain.java:949
+  - game/src/main/java/com/kindred/GameMain.java:998
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisResourceInput.java:7
+  - game/src/main/resources/text/player_text_en.properties:53
+  - engine/src/main/java/com/kindred/engine/input/Keyboard.java:21
+  - engine/src/main/java/com/kindred/engine/input/Keyboard.java:65
+  - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:52
+  - engine/src/main/java/com/kindred/engine/ui/widgets/ChatWidget.java:38
+  - engine/src/main/java/com/kindred/engine/ui/UITextInput.java:18
+  - engine/src/main/java/com/kindred/engine/ui/UITextInput.java:107
+  - engine/src/main/java/com/kindred/engine/ui/UITextInput.java:146
+  - engine/src/main/java/com/kindred/engine/ui/UITextInput.java:214
+  - engine/src/main/java/com/kindred/engine/ui/UIChatDisplay.java:69
+  - engine/src/main/java/com/kindred/engine/ui/UIChatDisplay.java:100

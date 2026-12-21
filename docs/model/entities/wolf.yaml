@@ -1,0 +1,107 @@
+id: ENT-wolf
+name: Wolf
+description: The encounter lifecycle of one Wolf in the Forest Crisis greybox. Each of the three Wolves has its own home, warning and contact areas.
+states:
+  - id: ST-wolf-at-home
+    name: Wolf at Home
+    initial: true
+    status: implemented
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:20]
+  - id: ST-wolf-warning
+    name: Warning Wolf
+    status: implemented
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:57]
+  - id: ST-wolf-pursuing
+    name: Pursuing Wolf
+    status: implemented
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:45]
+  - id: ST-wolf-returning
+    name: Returning Wolf
+    status: implemented
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:106]
+  - id: ST-wolf-defeated
+    name: Defeated Wolf
+    terminal: true
+    status: implemented
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:79]
+transitions:
+  - id: TR-wolf-warn
+    from: ST-wolf-at-home
+    to: ST-wolf-warning
+    action: Enter a Wolf's warning area
+    roles: [ROLE-player]
+    guards: [The Player is inside the Threat Zone and outside the Safe Place.]
+    effects:
+      - A warning appears in the chat. The Wolf does not yet pursue or attack.
+      - Leaving only the warning area does not reset the warning while the Player stays in the Threat Zone outside the Safe Place.
+    status: implemented
+    source:
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:57
+      - game/src/main/java/com/kindred/GameMain.java:697
+      - game/src/main/java/com/kindred/GameMain.java:814
+  - id: TR-wolf-pursue
+    from: ST-wolf-warning
+    to: ST-wolf-pursuing
+    action: Enter or remain in the contact area after the warning
+    roles: [ROLE-player]
+    guards: [The Player is in this Wolf's contact area on a later update and remains inside the Threat Zone and outside the Safe Place.]
+    effects:
+      - The chat signals pursuit. The Wolf can pursue beyond its own home, warning and contact areas, but not outside the Threat Zone or into the Safe Place.
+      - The Wolf can attack while pursuing when the Player is within attack range and the cooldown has expired.
+    status: implemented
+    source:
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:45
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:122
+      - game/src/main/java/com/kindred/GameMain.java:683
+      - game/src/main/java/com/kindred/GameMain.java:814
+  - id: TR-wolf-break-contact
+    from: [ST-wolf-warning, ST-wolf-pursuing]
+    to: ST-wolf-returning
+    action: Leave the Threat Zone or reach the Safe Place
+    roles: [ROLE-player]
+    guards: [The Player is outside the Threat Zone or inside the Safe Place.]
+    effects:
+      - Warned and pursuing Wolves break contact and begin returning. The chat signals that contact broke.
+      - The first return movement puts each returning Wolf inside its own home area, which can move it abruptly if it was pursuing far from home.
+    status: implemented
+    source:
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:106
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:130
+      - game/src/main/java/com/kindred/GameMain.java:814
+  - id: TR-wolf-break-contact-by-distance
+    from: ST-wolf-pursuing
+    to: ST-wolf-returning
+    action: Break contact by maintaining distance within the Threat Zone
+    roles: [ROLE-player]
+    discrepancy: 'The spec includes “maintaining enough distance briefly” as a way to break contact. Inside the Threat Zone outside the Safe Place, a pursuing Wolf keeps pursuing without a distance or time check.'
+    intended_source: docs/specs/forest-crisis-vertical-slice.md:160
+    user_note: Simply getting farther away does not end a chase. Leave the red area or reach the green Safe Place.
+    status: discrepancy
+    source: [game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33, game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:45]
+  - id: TR-wolf-return-home
+    from: ST-wolf-returning
+    to: ST-wolf-at-home
+    action: Let the Wolf finish returning home
+    roles: [ROLE-player]
+    guards:
+      - The Player stays outside the Threat Zone or inside the Safe Place until the Wolf reaches its starting point.
+    effects: [The Wolf is ready to warn again on a new approach.]
+    status: implemented
+    source:
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:106
+  - id: TR-wolf-defeat
+    from: [ST-wolf-at-home, ST-wolf-warning, ST-wolf-pursuing, ST-wolf-returning]
+    to: ST-wolf-defeated
+    action: Defeat the Wolf in combat
+    roles: [ROLE-player]
+    guards: [A known Wolf is reduced to zero health and has not already been counted.]
+    effects: [The Wolf stops taking part in encounters and adds one Predator Defeat to the crisis progress.]
+    status: implemented
+    source:
+      - engine/src/main/java/com/kindred/engine/entity/systems/CombatSystem.java:126
+      - game/src/main/java/com/kindred/GameMain.java:719
+      - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:79

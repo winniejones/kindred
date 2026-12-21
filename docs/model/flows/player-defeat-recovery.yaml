@@ -1,0 +1,20 @@
+id: FLOW-player-defeat-recovery
+name: Continue after a Defeat
+actor: ROLE-player
+goal: Resume play without resetting the character or Forest Crisis progress
+trigger: Damage reduces the Player's health to zero.
+steps:
+  - "The Player is defeated → TR-player-defeat"
+  - "Without pressing a key, the Player reappears at the Safe Place with half their maximum health. The chat reports the recovery and its supply cost → TR-player-recover-at-safe-place"
+  - Continue exploring with the same character and the progress already made in this session.
+alternatives:
+  - Without a Bandage, the Player spends one Food instead. If both are gone, recovery still happens without a supply cost.
+  - If Food healing was already active, its remaining healing is lost.
+features: [FEAT-forest-crisis-greybox]
+status: implemented
+source:
+  - game/src/main/java/com/kindred/GameMain.java:501
+  - game/src/main/java/com/kindred/GameMain.java:731
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:77
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:150
+  - game/src/main/resources/text/player_text_en.properties:23

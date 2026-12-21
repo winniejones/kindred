@@ -1,0 +1,22 @@
+id: FLOW-forest-crisis-conclusion
+name: Conclude Forest Crisis and receive the crisis reward
+actor: ROLE-player
+goal: Conclude the crisis, reach Level 2 from the crisis reward and choose a First Improvement
+trigger: The tracked progress meets a Crisis Outcome condition.
+steps:
+  - The Player can fulfill the Combat Outcome condition by defeating two Wolves.
+  - There is no playable Reflection Conversation. The game does not finalize the crisis or grant its final XP reward and First Improvement.
+alternatives:
+  - The Balance and Mixed conditions exist internally, but neither Balance action can be performed in the game.
+transitions: [TR-forest-crisis-mixed-ready, TR-forest-crisis-balance-ready]
+features: [FEAT-forest-crisis-greybox]
+status: discrepancy
+discrepancy: 'The spec says the crisis “formally concludes only through the Elder Reflection Conversation” and that “final XP fills the remaining amount needed for Level 2”. The running game can record Wolf defeats but does not evaluate outcome readiness or open that conversation or reward flow.'
+intended_source: "docs/specs/forest-crisis-vertical-slice.md:176–182; docs/adr/0001-nonviolent-main-outcome.md:3"
+user_note: The current Forest Crisis map has no playable ending or final crisis reward, even if you defeat all its Wolves.
+source:
+  - game/src/main/java/com/kindred/GameMain.java:493
+  - game/src/main/java/com/kindred/GameMain.java:519
+  - game/src/main/java/com/kindred/GameMain.java:588
+  - game/src/main/java/com/kindred/GameMain.java:719
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisState.java:45

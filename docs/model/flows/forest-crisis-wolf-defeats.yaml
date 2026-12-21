@@ -1,0 +1,23 @@
+id: FLOW-forest-crisis-wolf-defeats
+name: Reduce the immediate Wolf threat
+actor: ROLE-player
+goal: Meet the internal Combat Outcome condition
+trigger: Approach a Wolf in the Threat Zone.
+steps:
+  - A warning appears in the chat when the Player enters a Wolf's warning area. Entering its contact area triggers pursuit.
+  - Use Space to attack. Defeat one Wolf; a chat line confirms the defeat, but no outcome condition is met → TR-forest-crisis-first-wolf
+  - Defeat a second distinct Wolf. The game records the defeat and the stored progress meets the internal Combat Outcome condition, but the chat shows no crisis conclusion → TR-forest-crisis-combat-ready
+alternatives:
+  - The Player can break contact by leaving the Threat Zone or entering the Safe Place.
+  - Defeating the third Wolf also counts, but the Combat Outcome condition is unchanged.
+transitions: [TR-player-start-melee, TR-wolf-defeat, TR-forest-crisis-first-wolf, TR-forest-crisis-combat-ready, TR-forest-crisis-third-wolf]
+features: [FEAT-forest-crisis-greybox]
+status: implemented
+source:
+  - engine/src/main/java/com/kindred/engine/entity/systems/PlayerInputSystem.java:79
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:33
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisWolfEncounter.java:79
+  - game/src/main/java/com/kindred/GameMain.java:493
+  - game/src/main/java/com/kindred/GameMain.java:719
+  - game/src/main/java/com/kindred/GameMain.java:814
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisState.java:45

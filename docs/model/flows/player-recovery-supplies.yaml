@@ -1,0 +1,30 @@
+id: FLOW-player-recovery-supplies
+name: Heal and replenish recovery supplies
+actor: ROLE-player
+goal: Use supplies to restore health and, if needed, collect the limited reserve
+trigger: Choose to heal or approach the emergency cache at the Safe Place.
+steps:
+  - The chat reports three Bandages and two Food at the start of the session.
+  - Press B to spend one Bandage for up to 35 health immediately, or F to spend one Food for up to 30 health over 10 seconds of play.
+  - Press E near the center of the Safe Place to collect one Bandage and one Food from the emergency cache. This is available once per session.
+preconditions:
+  - The chat input must not have focus for these keys to act on the world.
+  - Bandages and Food cannot be used while defeated.
+alternatives:
+  - Healing is capped at maximum health. A Bandage or Food can still be spent at full health.
+  - The recovery keys report when the corresponding supply is empty. Pressing F during an active Food recovery reports that recovery is already active without spending another Food.
+  - Interacting with the cache after it has been claimed reports that it is empty, even after a Defeat.
+features: [FEAT-forest-crisis-greybox]
+status: implemented
+source:
+  - game/src/main/java/com/kindred/GameMain.java:151
+  - game/src/main/java/com/kindred/GameMain.java:185
+  - game/src/main/java/com/kindred/GameMain.java:595
+  - game/src/main/java/com/kindred/GameMain.java:768
+  - game/src/main/java/com/kindred/GameMain.java:792
+  - game/src/main/java/com/kindred/GameMain.java:969
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisResourceInput.java:7
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:15
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:37
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisRecoveryResources.java:124
+  - engine/src/main/java/com/kindred/engine/entity/components/HealthComponent.java:64

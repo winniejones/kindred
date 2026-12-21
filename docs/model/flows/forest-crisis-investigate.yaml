@@ -1,0 +1,21 @@
+id: FLOW-forest-crisis-investigate
+name: Hear the Shepherd's report and examine the trail
+actor: ROLE-player
+goal: Discover the Predator Trail at Shepherd's Farm
+trigger: Start the game.
+steps:
+  - The chat shows a quiet moment in the Village and a hint to interact.
+  - Approach the Shepherd and press E to read the report of the Inciting Attack in the chat.
+  - Go to Shepherd's Farm, approach the Predator Trail and press E. The chat shows Observation Text and the sign is recorded internally.
+alternatives:
+  - The Predator Trail can be examined before hearing the Shepherd's report.
+  - With chat input focused, E does not trigger a world interaction.
+features: [FEAT-forest-crisis-greybox]
+status: implemented
+source:
+  - game/src/main/java/com/kindred/GameMain.java:180
+  - game/src/main/java/com/kindred/GameMain.java:588
+  - game/src/main/java/com/kindred/GameMain.java:969
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:17
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:125
+  - game/src/main/resources/text/player_text_en.properties:8

@@ -1,0 +1,33 @@
+id: FLOW-player-progression
+name: Earn XP and level up in Forest Crisis
+actor: ROLE-player
+goal: See whether actions in Forest Crisis change the Player's XP or Level
+trigger: Start a session on the Forest Crisis greybox map.
+steps:
+  - "The sidebar shows Level 1, an XP bar and XP: 0 / 100."
+  - Hearing the Shepherd, examining the Predator Trail and defeating Wolves leave XP unchanged. The Wolves count toward crisis progress but are worth zero XP.
+  - The current map has no reachable XP award, so the Player cannot reach Level 2 or choose a First Improvement through normal play.
+alternatives:
+  - The engine awards combat XP when an opponent with a positive reward is defeated and automatically levels up at the threshold. Neither step is reachable on the current map.
+  - The Skills button opens an empty Skills panel, not the First Improvement choice.
+transitions: [TR-player-earn-combat-xp, TR-player-level-up]
+features: [FEAT-forest-crisis-greybox]
+status: discrepancy
+discrepancy: 'The spec calls for “partial XP for relevant actions”, including “combat XP” on the first Wolf defeat, and says “all legitimate outcomes must produce Level 2”. The current map has no playable source of XP: the scenario interactions do not award it, Wolves are worth zero, and the XP-bearing prototype enemy is only spawned by a map marker that is absent here.'
+intended_source: "docs/specs/forest-crisis-vertical-slice.md:48,97–107,176–182; docs/adr/0001-nonviolent-main-outcome.md:3"
+user_note: The sidebar shows XP and Level, but neither increases on the current Forest Crisis map. The Skills panel does not offer a level-up choice.
+source:
+  - game/src/main/java/com/kindred/GameMain.java:123
+  - game/src/main/java/com/kindred/GameMain.java:190
+  - game/src/main/java/com/kindred/GameMain.java:283
+  - game/src/main/java/com/kindred/GameMain.java:384
+  - game/src/main/java/com/kindred/GameMain.java:505
+  - game/src/main/java/com/kindred/GameMain.java:653
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:125
+  - engine/src/main/resources/assets/level/forest_crisis_greybox_map.png
+  - game/src/test/java/com/kindred/game/forest/ForestCrisisGreyboxLevelTest.java:21
+  - engine/src/main/java/com/kindred/engine/level/MapLoader.java:40
+  - engine/src/main/java/com/kindred/engine/entity/components/ExperienceComponent.java:10
+  - engine/src/main/java/com/kindred/engine/entity/systems/ExperienceSystem.java:39
+  - engine/src/main/java/com/kindred/engine/ui/panels/PlayerStatsPanel.java:174
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:85

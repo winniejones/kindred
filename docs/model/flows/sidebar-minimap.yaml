@@ -1,0 +1,23 @@
+id: FLOW-sidebar-minimap
+name: View the minimap placeholder
+actor: ROLE-player
+goal: Distinguish the sidebar placeholder from the navigation cues in the game world
+trigger: Start a session in the desktop game.
+steps:
+  - A black square appears at the top of the right-hand sidebar, above the Player stats.
+  - Moving through the level does not change the square. It shows no terrain, Player position, Wolves, NPCs, objectives or discovered signs.
+  - The square provides no minimap navigation, panning or zoom.
+alternatives:
+  - "The Forest Crisis greybox draws its colored area outlines in the game world, not in the sidebar: red for the Threat Zone, green for the Safe Place, yellow for Wolf warning areas and orange for contact areas."
+features: [FEAT-sidebar-minimap]
+status: implemented
+source:
+  - engine/src/main/java/com/kindred/engine/ui/layout/DefaultGameUILayout.java:39
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:47
+  - engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java:57
+  - engine/src/main/java/com/kindred/engine/ui/panels/MinimapPanel.java:10
+  - engine/src/main/java/com/kindred/engine/ui/Const.java:94
+  - engine/src/main/java/com/kindred/engine/ui/UIPanel.java:73
+  - engine/src/main/java/com/kindred/engine/ui/UIPanel.java:99
+  - game/src/main/java/com/kindred/GameMain.java:535
+  - game/src/main/java/com/kindred/GameMain.java:834

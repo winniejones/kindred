@@ -1,0 +1,19 @@
+id: FLOW-forest-crisis-free-text
+name: Continue a conversation in free text
+actor: ROLE-player
+goal: Receive an NPC response that matches the intent of the entered text
+trigger: Open chat input with Ctrl+Enter during play.
+steps:
+  - Type and submit a chat message.
+  - The message is echoed in the chat as the Player's text, without an NPC response.
+features: [FEAT-forest-crisis-greybox]
+status: discrepancy
+discrepancy: 'ADR 0003 says that “the game maps the wording to controlled dialogue intentions and dialogue nodes”. The Shepherd and Elder have response logic, but the running game only calls the Shepherd opening line and echoes submitted text without invoking either response handler.'
+intended_source: docs/adr/0003-intent-based-free-text-dialogue.md:3
+user_note: You can read the Shepherd's initial report, but typing in chat does not continue the conversation.
+source:
+  - game/src/main/java/com/kindred/GameMain.java:519
+  - game/src/main/java/com/kindred/GameMain.java:949
+  - game/src/main/java/com/kindred/game/forest/ForestCrisisGreybox.java:125
+  - game/src/main/java/com/kindred/game/dialogue/ShepherdIntroductionDialogue.java:23
+  - game/src/main/java/com/kindred/game/dialogue/ElderInterpretationDialogue.java:25
