@@ -1,21 +1,68 @@
 # Architecture checkpoint — Skills preview
 
-Keep the legacy window as the default until the desktop checks pass. Review the
-interaction differences before starting Options or removing either implementation.
+**Decision for this branch** Keep the sidebar as the default. Keep the centered popup behind
+`--skills-preview`. Hold the Options migration until the desktop checks below pass
+and we choose the normal in-game interaction.
+
+## Why keep both for now?
+
+The [sidebar](../../engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java)
+uses [logical dimensions](../../engine/src/main/java/com/kindred/engine/ui/Const.java)
+in a 900 × 500 viewport. Its 180 px column leaves 176 px between margins.
+The first slot starts at y = 247. Two 100 px panels with a 2 px gap end at y = 449.
+The current 296 px Skills window alone would end at y = 543.
+
+| Behavior | Default sidebar | Preview |
+| --- | --- | --- |
+| Presentation | 176 × 100 slot with title and close action | Centered window, at least 440 × 296 on the game canvas |
+| Options | Can stack beside the play area with Skills | An outside press dismisses Skills and consumes that press. Opening Options then takes another click. |
+| Gameplay | Sidebar can stay visible during play | The panel owns the keyboard. Simulation continues. |
+| Progression | Legacy Skills slot has no XP content | Read-only player level, XP and percentage |
+
+**Next prototype** In Playground, exercise a 176 × 100 summary beside a second
+slot in both opening orders. Use the same values and percentage state. Try a
+details action for the larger view. Check keyboard access from the launcher,
+focus return on close, reflow after closing the upper slot and unblocked movement
+when a summary is visible but unfocused. Reuse the current layout primitives.
+Implement shared stacking only if the second panel needs it. Record the final
+interaction choice after a playtest.
 
 ## Boundaries
 
 - Both hosts build the same SkillsView from ui-game. The view accepts labels, actions and values. It has no ECS, network or Playground dependency.
 - SkillsStory owns sample Tracking, Practice and Reset. SkillsPresenter reads the current player's ExperienceComponent after the experience update. It never writes XP. Level and XP are available now. Tracking has no equivalent here.
 - The presenter updates the existing progress bar when the level, XP or threshold changes. The value and maximum getters now return long. Losing the player or valid progression closes the panel. Reopening starts a new view.
-- The preview is a centered popup. An outside press dismisses it and consumes the gesture. The default sidebar stacks windows. Decide whether the preview also needs stacking before rollout.
-- The game uses fixed bounds and no text measurement callback. Check long labels and large XP totals before adding wrapping or relying on automatic sizing.
+- R5 passes for the preview. Neither host shares sample actions. The game supplies all Skills strings, including Close. The generic confirmation dialog still needs a localizable Cancel before a game flow uses it.
+- Both hosts use SkillsView. GameInput owns the popup hit area. Keep the remeasurement tied to level and threshold changes. A change to XP alone leaves the layout intact.
+
+## Reproduced and fixed
+
+The longer test translation and 19-digit XP values needed 510 px in a 394 px
+progress area. The renderer clipped both ends. The presenter now measures the
+root using the game image font and updates layout and input bounds together.
+A fresh graphics context isolates the overlay from legacy font and clip changes.
+The measured example grew from 440 to 572 px. Content wider than the full
+viewport can still clip and needs a compact or multiline design.
+
+These headless Java2D crops use the same test data, first with the old fixed
+bounds and then with measured bounds.
+
+![Fixed width clips the level and XP threshold](skills-before.png)
+
+![Measured width shows the complete progress line](skills-after.png)
 
 ## Verification
 
-The isolated Java 21 run covered 47 UI and 9 game input and presenter test methods.
-All 32 Playground visual baselines matched. This run excluded full game startup and
-the legacy sidebar wiring. Run the Gradle suite and desktop checks before merge.
+The isolated Java 21 run covered 47 UI and 11 game input and presenter test
+methods using an assertion runner. All 32 Playground visual baselines matched.
+[Presenter tests](../../game/src/test/java/com/kindred/SkillsPresenterTest.java)
+cover long text, 2× hit testing after resizing, Shift+Tab, a held Space across
+focus loss, level changes, replacement and dismissal. The test-only zz bundle
+exercises long labels. The run excluded GameMain and legacy sidebar wiring.
+
+## Pending desktop and Gradle checks
+
+Run the suite in a full checkout. Capture the results before merge.
 
 ```sh
 ./gradlew :game:test :engine:test :ui-core:test :ui-java2d:test :ui-kindred:test :ui-game:check :ui-playground:check
