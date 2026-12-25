@@ -128,6 +128,8 @@ public final class UiStage {
         reconcileFocus();
     }
 
+    public boolean hasModal() { return layers.size() > 1; }
+
     public boolean closeModal() {
         if (layers.size() == 1) return false;
         deactivateLayer();

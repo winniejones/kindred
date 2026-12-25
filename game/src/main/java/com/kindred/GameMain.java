@@ -16,6 +16,14 @@ import com.kindred.engine.ui.layout.DefaultGameUILayout;
 import com.kindred.game.forest.*;
 import com.kindred.game.text.PlayerTextKey;
 import com.kindred.game.text.PlayerTextResolver;
+import com.kindred.ui.UiStage;
+import com.kindred.ui.Bounds;
+import com.kindred.ui.UiColumn;
+import com.kindred.ui.design.KindredProgressBar;
+import com.kindred.ui.design.KindredButton;
+import com.kindred.ui.design.KindredDialog;
+import com.kindred.ui.design.KindredTheme;
+import com.kindred.ui.java2d.Java2dRenderer;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
@@ -32,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Slf4j
-public class GameMain extends Canvas implements Runnable, MouseMotionListener {
+public class GameMain extends Canvas implements Runnable {
 
     // --- Member Variables ---
     private JFrame frame;
@@ -52,6 +60,7 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
 
     // Core Engine Components
     private final Screen screen;
+    private final GameInput input;
     private final Keyboard keyboard;
     private final EntityManager entityManager;
     private final Level level;
@@ -110,9 +119,6 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
         // --- Core Component Initialization ---
         screen = new Screen(WINDOW_WIDTH, WINDOW_HEIGHT);
         keyboard = new Keyboard();
-        addKeyListener(new GameKeyListener());
-        addMouseListener(new MouseInputAdapter());
-        addMouseMotionListener(this);
 
         // --- Initialize AnimationDataRegistry ---
         if (animationRegistry == null) { // Ensure it's loaded once
@@ -179,6 +185,7 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
 
         // --- Build UI using Factory ---
         gameUILayout = DefaultGameUILayout.build(uiManager, WINDOW_WIDTH, WINDOW_HEIGHT, entityManager, playerEntity);
+        input = new GameInput(this, WINDOW_WIDTH, WINDOW_HEIGHT, keyboard, inputState, new InputHost());
         createForestCrisisGreyboxMarkers();
         showIntroductionMoment(forestCrisisIntroductionPath.safeMoment());
         showIntroductionMoment(forestCrisisIntroductionPath.interactionHint());
@@ -491,6 +498,7 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
      */
     private void update(float deltaTime) {
         forestCrisisRecoveredPlayerThisFrame = false;
+        input.drain();
         keyboard.update();
 
         // --- Update Systems in Order ---
@@ -516,13 +524,6 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
 
         uiManager.update(inputState, deltaTime);
 
-        if (gameUILayout != null && gameUILayout.isChatInputFocused()) {
-            String submitted = gameUILayout.getSubmittedChatTextAndClear();
-            if (submitted != null) {
-                log.info("Chat Submitted: {}", submitted);
-                gameUILayout.addChatLine(PLAYER_TEXT.resolve(PlayerTextKey.CHAT_PLAYER_PREFIX) + submitted);
-            }
-        }
         inputState.clearFrameEvents();
         // ----------------------------------
     }
@@ -549,6 +550,9 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
             if (g != null) {
                 // --- Render UI Layer ---
                 uiManager.render(g);
+                if (input.panel() != null) {
+                    input.panel().paint(new Java2dRenderer((Graphics2D) g));
+                }
             }
         } catch (Exception e) {
             log.error("Error during rendering graphics", e);
@@ -563,7 +567,7 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
         try {
             screenGraphics = bs.getDrawGraphics(); // Get graphics for the actual canvas buffer
             if (screenGraphics != null) {
-                screenGraphics.drawImage(image, 0, 0, getWidth(), getHeight(), null); // Draw scaled image
+                input.viewport().draw(screenGraphics, image); // Draw scaled image
             }
         } catch (Exception e) {
             log.error("Error drawing buffer to screen", e);
@@ -856,152 +860,48 @@ public class GameMain extends Canvas implements Runnable, MouseMotionListener {
         game.frame.setLocationRelativeTo(null);
         game.frame.setVisible(true);
         game.requestFocusInWindow();
+        if (List.of(args).contains("--ui-input-check")) game.showInputCheck();
         game.start();
     }
 
-    // --- Mouse Listener Methods ---
+    private void showInputCheck() {
+        var counter = new KindredProgressBar("Input check", 10);
+        var stage = new UiStage(new UiColumn(12, List.of(
+                counter, new KindredButton("Advance", () -> counter.setValue(counter.value() + 1)))));
+        input.show(stage, new Bounds(300, 150, 300, 200));
+        KindredDialog.confirm(stage, KindredTheme.FOREST,
+                "Input check", "Escape dismisses this dialog", "Advance", () -> counter.setValue(1));
+    }
 
-    // Inner class to handle mouse button presses/releases etc.
-    private class MouseInputAdapter extends MouseAdapter {
-        @Override
-        public void mousePressed(MouseEvent e) {
-            int scale = GameMain.SCALE;
-            int logicalX = e.getX() / scale;
-            int logicalY = e.getY() / scale;
-            inputState.setButtonDown(e.getButton());
+    private final class InputHost implements GameInput.Host {
+        @Override public boolean chatting() { return gameUILayout.isChatInputFocused(); }
 
-            // --- Check for Chat Input Focus on Click ---
-            // <<< Need access to chatInput bounds, potentially via Layout object or UIManager >>>
-            // This logic might need refinement depending on how UI element bounds are checked
-            boolean clickedOnChatInput = false;
-            if (gameUILayout != null /* && gameUILayout.isCoordOverChatInput(logicalX, logicalY) */) {
-                // If we can check bounds via layout/manager:
-                // clickedOnChatInput = true;
-                // For now, assume any click outside sidebar potentially unfocuses
+        @Override public void chatFocus(boolean focused) {
+            if (focused) gameUILayout.focusChatInput();
+            else gameUILayout.unfocusChatInput();
+        }
+
+        @Override public void type(KeyEvent event) {
+            gameUILayout.handleChatKeyPress(event);
+            if (event.getKeyCode() == KeyEvent.VK_ENTER) {
+                String line = gameUILayout.getSubmittedChatTextAndClear();
+                if (line != null) gameUILayout.addChatLine(PLAYER_TEXT.resolve(PlayerTextKey.CHAT_PLAYER_PREFIX) + line);
             }
-
-            // Simplified logic: If chat is focused and click is outside, unfocus.
-            // If click is inside (checked by button itself), button handles focus.
-            // This doesn't handle clicking *on* the input field itself perfectly yet.
-            if (gameUILayout != null && gameUILayout.isChatInputFocused() && !clickedOnChatInput) {
-                // A more robust check would be needed here using UIManager.isMouseOverUI
-                // or specific bounds checking if the click wasn't on an interactive element.
-                // For now, any click outside *might* unfocus.
-                // log.debug("Potential unfocus click outside chat input.");
-                // gameUILayout.unfocusChatInput(); // Maybe too aggressive?
-            }
-            // Button clicks should handle their own focus gain if needed
         }
 
-        @Override
-        public void mouseReleased(MouseEvent e) {
-            int scale = GameMain.SCALE;
-            inputState.setButtonUp(e.getButton());
-            // updateMousePos(e); // Position updated by move/drag
-        }
-
-        // Implement other methods like mouseEntered, mouseExited if needed
-        @Override
-        public void mouseEntered(MouseEvent e) {
-            // Optional: Handle mouse entering the game window
-        }
-
-        @Override
-        public void mouseExited(MouseEvent e) {
-            // Optional: Handle mouse leaving the game window (e.g., reset hover states)
-            inputState.updateMousePosition(-1, -1); // Indicate mouse is outside
-        }
-
-        private void updateMousePos(MouseEvent e) {
-            int s = GameMain.SCALE;
-            inputState.updateMousePosition(e.getX() / s, e.getY() / s);
-        }
-    }
-
-    // Implement MouseMotionListener methods directly in GameMain
-    @Override
-    public void mouseDragged(MouseEvent e) {
-        // Update position while button is held down
-        int scale = GameMain.SCALE;
-        int logicalX = e.getX() / scale;
-        int logicalY = e.getY() / scale;
-        inputState.updateMousePosition(logicalX, logicalY);
-    }
-
-    @Override
-    public void mouseMoved(MouseEvent e) {
-        // Update position when mouse moves without buttons pressed
-        int scale = GameMain.SCALE;
-        int logicalX = e.getX() / scale;
-        int logicalY = e.getY() / scale;
-        inputState.updateMousePosition(logicalX, logicalY);
-    }
-    // --- End Mouse Listener Methods ---
-
-    /** Handles Keyboard Events */
-    private class GameKeyListener extends KeyAdapter {
-        @Override
-        public void keyPressed(KeyEvent e) {
-            int keyCode = e.getKeyCode();
-            boolean ctrl = (e.getModifiersEx() & KeyEvent.CTRL_DOWN_MASK) != 0;
-            boolean consumed = false; // Flag to check if UI consumed the event
-
-            // --- Handle Chat Input Focus (Ctrl+Enter) ---
-            if (ctrl && keyCode == KeyEvent.VK_ENTER) {
-                if (gameUILayout.isChatInputFocused()) {
-                    gameUILayout.unfocusChatInput();
-                } else {
-                    log.debug("Giving focus to chat input via Ctrl+Enter.");
-                    gameUILayout.focusChatInput();
-                    consumed = true;
-                }
+        @Override public void worldPress(int code) {
+            if (code == KeyEvent.VK_E) {
+                interactWithForestCrisisGreybox();
                 return;
             }
-            // --- Handle Chat Input Focus (Enter to Submit/Lose Focus) ---
-            else if (keyCode == KeyEvent.VK_ENTER) {
-                if (gameUILayout != null && gameUILayout.isChatInputFocused()) {
-                    // Let chat widget handle Enter for submission (via handleKeyPress)
-                    gameUILayout.handleChatKeyPress(e);
-                    // Focus loss happens in update loop after text is processed
-                    consumed = true;
-                }
-            }
-            else if (keyCode == KeyEvent.VK_E && gameUILayout != null && !gameUILayout.isChatInputFocused()) {
-                interactWithForestCrisisGreybox();
-            }
-            else if (gameUILayout != null) {
-                ForestCrisisResourceAction resourceAction = forestCrisisResourceInput.actionFor(
-                        keyCode,
-                        gameUILayout.isChatInputFocused(),
-                        entityManager.hasComponent(playerEntity, DeadComponent.class));
-                if (resourceAction == ForestCrisisResourceAction.USE_BANDAGE) {
-                    useForestCrisisBandage();
-                } else if (resourceAction == ForestCrisisResourceAction.USE_FOOD) {
-                    useForestCrisisFood();
-                }
-            }
-
-            // --- Pass key press to focused UI element (Chat) ---
-            if (gameUILayout != null && gameUILayout.isChatInputFocused()) {
-                // Pass event to layout facade which passes to chat widget
-                gameUILayout.handleChatKeyPress(e);
-                consumed = true; // Consume typing keys
-            }
-
-            // --- If UI didn't consume, update Keyboard state for game systems ---
-            if (!consumed) {
-                keyboard.keyPressed(e); // Update the holder object
-            }
+            var action = forestCrisisResourceInput.actionFor(code, false,
+                    entityManager.hasComponent(playerEntity, DeadComponent.class));
+            if (action == ForestCrisisResourceAction.USE_BANDAGE) useForestCrisisBandage();
+            if (action == ForestCrisisResourceAction.USE_FOOD) useForestCrisisFood();
         }
 
-        @Override
-        public void keyReleased(KeyEvent e) {
-            // If chat doesn't have focus, update Keyboard state
-            if (gameUILayout == null || !gameUILayout.isChatInputFocused()) {
-                keyboard.keyReleased(e);
-            }
-            // Note: No need to pass release events to chatInput usually
+        @Override public void updatePanels() {
+            uiManager.update(inputState, 0f);
         }
     }
-    // --- End Input Listener Inner Classes ---
 }

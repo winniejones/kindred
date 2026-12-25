@@ -60,6 +60,11 @@ public class Keyboard implements KeyListener {
     }
 
 
+    public void clear() {
+        java.util.Arrays.fill(currentKeys, false);
+        update();
+    }
+
     // --- KeyListener Methods ---
 
     @Override

@@ -44,7 +44,7 @@ flowchart TD
   s4 -.-> x2
   x3["While focused, new movement and attack key presses go to chat rather than to the Player controls. E, B and F do not perform their world actions. The world simulation keeps running."]
   s4 -.-> x3
-  x4["A movement or attack key pressed before focusing chat may stay active if released while chat has focus. The release is not passed to the game controls in this case."]
+  x4["Focusing chat cancels held movement and attack keys. Release and press again to resume gameplay."]
   s4 -.-> x4
 ```
 <!-- generated:diagram:end -->
@@ -56,7 +56,7 @@ flowchart TD
 - Alternativ: Submitting an empty line still adds the Player prefix to the chat.
 - Alternativ: Only entries that fit vertically are shown. Long lines are clipped rather than wrapped, and there is no scrolling back to older entries.
 - Alternativ: While focused, new movement and attack key presses go to chat rather than to the Player controls. E, B and F do not perform their world actions. The world simulation keeps running.
-- Fel: A movement or attack key pressed before focusing chat may stay active if released while chat has focus. The release is not passed to the game controls in this case.
+- Alternativ: Focusing chat cancels held movement and attack keys. Release and press again to resume gameplay.
 <!-- generated:rules:end -->
 
 ## Kända avvikelser
