@@ -61,6 +61,7 @@ public class GameMain extends Canvas implements Runnable {
     // Core Engine Components
     private final Screen screen;
     private final GameInput input;
+    private final SkillsPresenter skills;
     private final Keyboard keyboard;
     private final EntityManager entityManager;
     private final Level level;
@@ -186,6 +187,8 @@ public class GameMain extends Canvas implements Runnable {
         // --- Build UI using Factory ---
         gameUILayout = DefaultGameUILayout.build(uiManager, WINDOW_WIDTH, WINDOW_HEIGHT, entityManager, playerEntity);
         input = new GameInput(this, WINDOW_WIDTH, WINDOW_HEIGHT, keyboard, inputState, new InputHost());
+        skills = new SkillsPresenter(input, PLAYER_TEXT, () -> playerEntity,
+                id -> entityManager.getComponent(id, ExperienceComponent.class));
         createForestCrisisGreyboxMarkers();
         showIntroductionMoment(forestCrisisIntroductionPath.safeMoment());
         showIntroductionMoment(forestCrisisIntroductionPath.interactionHint());
@@ -511,6 +514,7 @@ public class GameMain extends Canvas implements Runnable {
         recoverPlayerFromForestCrisisDefeat();
         recordForestCrisisWolfDefeats();
         experienceSystem.update(deltaTime);
+        skills.refresh();
         statCalculationSystem.update(deltaTime);
         updateForestCrisisFoodRecovery(deltaTime);
         particlePhysicsSystem.update(deltaTime);
@@ -852,6 +856,7 @@ public class GameMain extends Canvas implements Runnable {
 
     public static void main(String[] args) {
         GameMain game = new GameMain();
+        if (List.of(args).contains("--skills-preview")) game.gameUILayout.useSkillsPopup(game.skills::open);
         game.frame = new JFrame(TITLE);
         game.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         game.frame.setResizable(false);

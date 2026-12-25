@@ -196,6 +196,11 @@ public final class SidebarWidget extends UIPanel {
         playerStatsPanel.setPlayerId(newPlayerId); // Assumes PlayerStatsPanel has this method
     }
 
+    public void useSkillsPopup(Runnable open) {
+        skillsButton.setToggleable(false);
+        setSkillsButtonAction(open);
+    }
+
     public void setSkillsButtonAction(Runnable action) {
         if (skillsButton != null && action != null) {
             skillsButton.setActionListener(action::run);

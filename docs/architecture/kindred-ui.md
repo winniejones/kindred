@@ -10,6 +10,12 @@ to test behavior and compile the demo without a display.
 Press **F6** to switch between search and preview. See the [Playground roadmap](playground.md)
 for direct launch, registration, test cases and migration checkpoints.
 
+## Skills in game
+
+Run `./gradlew :game:run --args="--skills-preview"` and select Skills in the sidebar.
+The preview reads the active player's level and XP. Launch without the flag for the
+legacy window. See the [integration checkpoint](../reviews/ui-game-integration.md).
+
 ## Skills playground
 
 [Playground](../../ui-playground/src/main/java/com/kindred/ui/playground/Playground.java)
@@ -100,7 +106,8 @@ draggable scrollbar remain future work.
 | ui-core | UiStage, UiColumn, UiText, drawing contract, ButtonBase | none |
 | ui-java2d | Graphics2D drawing and font metrics | ui-core |
 | ui-kindred | Button, checkbox and progress bar skins | ui-core |
-| ui-playground | Swing host, event translation, sample data | ui-kindred, ui-java2d |
+| ui-game | Shared game views, including Skills | ui-kindred |
+| ui-playground | Swing host, event translation, sample data | ui-game, ui-java2d |
 
 Keep AWT, engine input, ECS and game assets out of core. The host owns the graphics
 context and disposes its copy. Swing confines changes to the event dispatch thread.

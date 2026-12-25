@@ -33,6 +33,7 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
     private UiStage panel;
     private Bounds bounds;
     private Owner pointer;
+    private boolean popup;
     private boolean focused = true;
 
     GameInput(Component canvas, int width, int height, Keyboard keyboard, InputState legacy, Host host) {
@@ -57,7 +58,19 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
         for (Runnable event; (event = pending.poll()) != null;) event.run();
     }
 
+    void dismiss() {
+        cancel();
+        panel = null;
+        popup = false;
+    }
+
+    void showPopup(UiStage stage, Bounds area) {
+        show(stage, area);
+        popup = true;
+    }
+
     void show(UiStage stage, Bounds area) {
+        popup = false;
         cancel();
         host.chatFocus(false);
         panel = stage;
@@ -103,8 +116,7 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
         if (panel != null) {
             if (code == KeyEvent.VK_ESCAPE) {
                 if (!panel.closeModal()) {
-                    cancel();
-                    panel = null;
+                    dismiss();
                 }
             } else if (code == KeyEvent.VK_TAB) {
                 panel.traverse(event.isShiftDown());
@@ -161,8 +173,9 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
                 if (over) panel.pointerDown(x, y);
             } else {
                 if (panel != null) {
-                    cancel();
-                    panel = null;
+                    boolean consume = popup;
+                    dismiss();
+                    if (consume) return;
                     legacy.updateMousePosition(x, y);
                 }
                 pointer = Owner.LEGACY;

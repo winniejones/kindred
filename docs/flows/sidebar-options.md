@@ -37,9 +37,9 @@ flowchart TD
   s3 --> goal
   x1["Clicking X also closes the panel and resets the Options button to its unselected state."]
   s3 -.-> x1
-  x2["Options and Skills can be open at the same time. The most recently opened panel is placed below the other one."]
+  x2["In the default layout, Options and Skills can be open at the same time. The most recently opened panel is placed below the other one."]
   s3 -.-> x2
-  x3["Closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately."]
+  x3["In the default layout, closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately."]
   s3 -.-> x3
 ```
 <!-- generated:diagram:end -->
@@ -50,8 +50,8 @@ flowchart TD
 <!-- Genereras från docs/model. Redigera inte för hand. -->
 **Förutsättningar:** The desktop game is running, rather than the separate UI Playground.
 - Alternativ: Clicking X also closes the panel and resets the Options button to its unselected state.
-- Alternativ: Options and Skills can be open at the same time. The most recently opened panel is placed below the other one.
-- Alternativ: Closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately.
+- Alternativ: In the default layout, Options and Skills can be open at the same time. The most recently opened panel is placed below the other one.
+- Alternativ: In the default layout, closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately.
 <!-- generated:rules:end -->
 
 ## Kända avvikelser

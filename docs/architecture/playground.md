@@ -193,7 +193,7 @@ The next integration work is tracked in the [UI delivery plan](../roadmap/ui.md)
 
 ## Game migration checkpoints
 
-- Extract the reusable Skills view from the story once game integration starts. Both hosts should compose that view. Inject sample state in Playground and a presenter in game. Keep ECS imports out of the catalog.
-- Introduce the new input adapter ahead of player actions. Check click-through, held movement keys, text focus, scaling and modal dismissal alongside legacy UI.
+- SkillsStory and the opt-in game presenter share [SkillsView](../../ui-game/src/main/java/com/kindred/ui/game/SkillsView.java). Keep Tracking, Practice and Reset local to Playground. See the [integration checkpoint](../reviews/ui-game-integration.md).
+- Verify the [input adapter](game-input.md) ahead of player actions. Check click-through, held movement keys, text focus, scaling and modal dismissal alongside legacy UI.
 - Migrate Skills first, then Options. Use the same catalog fixtures to reproduce bugs before changing the game adapter. Keep the legacy equivalent until the new view passes keyboard, pointer and resize checks in game.
 - Add sidebar, stats, minimap and chat stories before replacing each legacy widget. Chat requires text editing and scroll history. Minimap needs a render adapter and deterministic sample data.

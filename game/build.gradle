@@ -17,7 +17,7 @@ repositories {
 dependencies {
     implementation project(':engine')
     implementation project(':ui-java2d')
-    implementation project(':ui-kindred')
+    implementation project(':ui-game')
     implementation project(':networking')
 
     compileOnly 'org.projectlombok:lombok:1.18.38' // Check for the latest Lombok version

@@ -64,7 +64,10 @@ public final class DefaultGameUILayout {
     // --- Public Facade Methods ---
     // Expose methods from child widgets that the rest of the game might need to call
 
-    /** Adds a line of text to the chat display. */
+    public void useSkillsPopup(Runnable open) {
+        sidebarWidget.useSkillsPopup(open);
+    }
+
     public void addChatLine(String message) {
         if (chatWidget != null) {
             chatWidget.addLine(message);

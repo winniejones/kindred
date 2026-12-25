@@ -10,8 +10,8 @@ steps:
   - Click Options again to close the panel. No setting is applied or saved.
 alternatives:
   - Clicking X also closes the panel and resets the Options button to its unselected state.
-  - Options and Skills can be open at the same time. The most recently opened panel is placed below the other one.
-  - Closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately.
+  - In the default layout, Options and Skills can be open at the same time. The most recently opened panel is placed below the other one.
+  - In the default layout, closing the upper Options panel with X leaves the lower Skills panel in place until the next Skills or Options toggle. Closing via the sidebar button recalculates the stack immediately.
 features: [FEAT-sidebar-options]
 status: implemented
 source:

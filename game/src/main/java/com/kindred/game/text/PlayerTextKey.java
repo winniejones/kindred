@@ -54,6 +54,11 @@ public enum PlayerTextKey {
     ELDER_FALLBACK_EVIDENCE_MISSING("elder.fallback.evidenceMissing"),
     FINAL_LINE_EXAMPLE("finalLine.example"),
     CHAT_PLAYER_PREFIX("chat.playerPrefix"),
+    SKILLS_TITLE("skills.title"),
+    SKILLS_PROGRESS("skills.progress"),
+    SKILLS_PERCENTAGE("skills.percentage"),
+    SKILLS_CLOSE("skills.close"),
+    SKILLS_HINT("skills.hint"),
     TITLE_KINDRED("title.kindred"),
     END_CONTINUE_EXPLORING("end.continueExploring");
 

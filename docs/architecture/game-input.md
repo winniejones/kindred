@@ -23,4 +23,4 @@ Use JDK 21. Run the following from the repository root.
 4. Hold W and focus chat with Ctrl+Enter. Release W, submit a line and return using Escape. Check for one echo and no movement. Repeat with Space and mouse focus. Check that E, B and F type without using resources or interacting.
 5. Launch normally without the flag. Check the edges of chat and sidebar controls at the configured display scale. The diagnostic panel must be absent.
 
-The input check uses developer-only local data. The game still uses the legacy Skills window. The diagnostic panel is excluded from gameplay and localization content.
+The input check uses developer-only local data. The default game uses the legacy Skills window. Test the [Skills preview](../reviews/ui-game-integration.md) in a separate run. The diagnostic panel is excluded from gameplay and localization content.
