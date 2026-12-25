@@ -6,8 +6,8 @@ public final class KindredProgressBar implements UiNode {
     private String label;
     public String label() { return label; }
     public void setLabel(String label) { this.label = java.util.Objects.requireNonNull(label); }
-    private final int maximum;
-    private int value;
+    private long maximum;
+    private long value;
     private boolean percentage;
 
     private final ThemeSource theme;
@@ -23,9 +23,15 @@ public final class KindredProgressBar implements UiNode {
         this.maximum = maximum;
     }
 
-    public int value() { return value; }
-    public int maximum() { return maximum; }
-    public void setValue(int value) { this.value = Math.clamp(value, 0, maximum); }
+    public long value() { return value; }
+    public long maximum() { return maximum; }
+    public void setValue(long value) { this.value = Math.clamp(value, 0L, maximum); }
+
+    public void setRange(long value, long maximum) {
+        if (maximum <= 0) throw new IllegalArgumentException("Maximum must be positive");
+        this.maximum = maximum;
+        setValue(value);
+    }
     public void setPercentage(boolean enabled) { percentage = enabled; }
     @Override public int height() { return 36; }
 

@@ -107,7 +107,7 @@ record Samples(UiStage stage, int height, StoryControls controls) implements Sto
                 controls.emit("Percentage · " + value);
             });
             controls.add(new StoryControls.Text("Label", bar::label, bar::setLabel));
-            controls.add(new StoryControls.Number("Value", bar.maximum(), bar::value, bar::setValue));
+            controls.add(new StoryControls.Number("Value", Math.toIntExact(bar.maximum()), () -> Math.toIntExact(bar.value()), bar::setValue));
             controls.add(new StoryControls.Flag("Show percentage", units::checked, value -> {
                 units.setChecked(value);
                 bar.setPercentage(value);

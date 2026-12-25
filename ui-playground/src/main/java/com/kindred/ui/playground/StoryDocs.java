@@ -36,7 +36,7 @@ record StoryDocs(String usage, String code, String properties, String events, St
                     "Changing units preserves points. Confirming Reset clears them.",
                     ACTIVATE + " Escape cancels the dialog.",
                     "Cancel gets focus first. Disabled actions leave the tab order.",
-                    KindredProgressBar.class, SkillsStory.class);
+                    com.kindred.ui.game.SkillsView.class, SkillsStory.class);
             case STATES -> new StoryDocs("Compare five simulated states. Open Buttons for live input.",
                     """
                     var button = new KindredButton("Save", () -> {});

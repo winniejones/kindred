@@ -2,15 +2,15 @@ package com.kindred.ui.playground;
 
 import com.kindred.ui.*;
 import com.kindred.ui.design.*;
+import com.kindred.ui.game.SkillsView;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
 final class SkillsStory implements Story {
     private final ThemeSource theme;
-    private final KindredProgressBar tracking;
+    private final SkillsView view;
     private final KindredButton train;
     private final KindredButton reset;
-    private final UiNode window;
     private final UiStage stage;
     private final StoryControls controls = new StoryControls();
     @Override public StoryControls controls() { return controls; }
@@ -27,31 +27,24 @@ final class SkillsStory implements Story {
 
     private void updatePoints(int value) {
         points = Math.clamp(value, 0, 40);
-        tracking.setValue(points);
+        view.update("Tracking", points, 40);
         train.control().setEnabled(value < 40);
         reset.control().setEnabled(value > 0);
     }
 
     SkillsStory(ThemeSource theme, ToIntFunction<String> metrics) {
         this.theme = theme;
-        tracking = new KindredProgressBar(theme, "Tracking", 40);
         train = new KindredButton(theme, "Practice  +5", () -> {
             updatePoints(points + 5);
             controls.emit("Practice · " + points);
         });
         reset = new KindredButton(theme, "Reset progress", this::confirmReset);
-        window = new KindredWindow(theme, "K I N D R E D    /    S K I L L S",
-                new UiColumn(theme.gap(), List.of(
-                        tracking,
-                        new KindredCheckbox(theme, "Show percentage", false, value -> {
-                            tracking.setPercentage(value);
-                            controls.emit("Percentage · " + value);
-                        }),
-                        new UiSpacer(2),
-                        new UiRow(theme.gap(), List.of(
-                                train.sized(UiSize.fill()), reset.sized(UiSize.wrap()))))),
-                new UiText("Tab / Shift+Tab     ·     Space / Enter     ·     Esc", theme::muted, 32));
-        stage = new UiStage(window, metrics);
+        var labels = new SkillsView.Labels("K I N D R E D    /    S K I L L S", "Show percentage",
+                "Tab / Shift+Tab     ·     Space / Enter     ·     Esc");
+        var actions = new UiRow(theme.gap(), List.of(
+                train.sized(UiSize.fill()), reset.sized(UiSize.wrap())));
+        view = new SkillsView(theme, labels, actions, value -> controls.emit("Percentage · " + value), metrics);
+        stage = view.stage();
 
         updatePoints(15);
         controls.add(new StoryControls.Number("Points", 40, () -> points, this::updatePoints));
@@ -61,7 +54,7 @@ final class SkillsStory implements Story {
 
     @Override public void arrange(int width, int height) {
         int panelWidth = Math.clamp(width - 48, Math.min(width, 180), 640);
-        var panel = new Bounds((width - panelWidth) / 2, (height - window.height()) / 2, panelWidth, window.height());
+        var panel = new Bounds((width - panelWidth) / 2, (height - view.height()) / 2, panelWidth, view.height());
         stage.arrange(panel, new Bounds(0, 0, width, height));
     }
 }

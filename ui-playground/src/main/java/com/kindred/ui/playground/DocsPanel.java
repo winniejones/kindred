@@ -62,6 +62,7 @@ final class DocsPanel extends JPanel {
     private String source(Class<?> type) {
         String module = switch (type.getPackageName()) {
             case "com.kindred.ui" -> "ui-core";
+            case "com.kindred.ui.game" -> "ui-game";
             case "com.kindred.ui.design" -> "ui-kindred";
             case "com.kindred.ui.playground" -> "ui-playground";
             default -> throw new IllegalArgumentException(type.getName());
