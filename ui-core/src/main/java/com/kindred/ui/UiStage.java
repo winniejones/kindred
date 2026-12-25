@@ -92,6 +92,11 @@ public final class UiStage {
 
     private Layer active() { return layers.getLast(); }
 
+    public int preferredWidth() {
+        var base = layers.getFirst();
+        return base.root.preferredWidth(base);
+    }
+
     public void arrange(int x, int y, int width) {
         arrange(new Bounds(x, y, Math.max(0, width), layers.getFirst().root.measure(width).height()));
     }

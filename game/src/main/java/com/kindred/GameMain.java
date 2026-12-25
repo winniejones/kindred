@@ -187,8 +187,14 @@ public class GameMain extends Canvas implements Runnable {
         // --- Build UI using Factory ---
         gameUILayout = DefaultGameUILayout.build(uiManager, WINDOW_WIDTH, WINDOW_HEIGHT, entityManager, playerEntity);
         input = new GameInput(this, WINDOW_WIDTH, WINDOW_HEIGHT, keyboard, inputState, new InputHost());
-        skills = new SkillsPresenter(input, PLAYER_TEXT, () -> playerEntity,
-                id -> entityManager.getComponent(id, ExperienceComponent.class));
+        var graphics = image.createGraphics();
+        try {
+            skills = new SkillsPresenter(input, PLAYER_TEXT, () -> playerEntity,
+                    id -> entityManager.getComponent(id, ExperienceComponent.class),
+                    graphics.getFontMetrics()::stringWidth);
+        } finally {
+            graphics.dispose();
+        }
         createForestCrisisGreyboxMarkers();
         showIntroductionMoment(forestCrisisIntroductionPath.safeMoment());
         showIntroductionMoment(forestCrisisIntroductionPath.interactionHint());
@@ -555,7 +561,12 @@ public class GameMain extends Canvas implements Runnable {
                 // --- Render UI Layer ---
                 uiManager.render(g);
                 if (input.panel() != null) {
-                    input.panel().paint(new Java2dRenderer((Graphics2D) g));
+                    var overlay = image.createGraphics();
+                    try {
+                        input.panel().paint(new Java2dRenderer(overlay));
+                    } finally {
+                        overlay.dispose();
+                    }
                 }
             }
         } catch (Exception e) {

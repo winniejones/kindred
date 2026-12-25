@@ -74,9 +74,13 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
         cancel();
         host.chatFocus(false);
         panel = stage;
+        arrangePanel(area);
+        if (focused) panel.resume();
+    }
+
+    void arrangePanel(Bounds area) {
         bounds = area;
         panel.arrange(area);
-        if (focused) panel.resume();
     }
 
     UiStage panel() { return panel; }

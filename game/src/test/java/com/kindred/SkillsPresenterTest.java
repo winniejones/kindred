@@ -18,7 +18,7 @@ class SkillsPresenterTest implements GameInput.Host {
     private ExperienceComponent xp = new ExperienceComponent(1, 15, 100);
     private int player = 1;
     private final SkillsPresenter presenter = new SkillsPresenter(input, PlayerTextResolver.forLocale(Locale.ENGLISH),
-            () -> player, id -> xp);
+            () -> player, id -> xp, text -> text.length() * 8);
 
     SkillsPresenterTest() { canvas.setSize(900, 500); }
 
@@ -82,6 +82,61 @@ class SkillsPresenterTest implements GameInput.Host {
         assert input.panel() == null && !legacy.isButtonDown(1);
         presenter.open();
         press(KeyEvent.VK_ESCAPE);
+        assert input.panel() == null;
+    }
+
+    @Test void longerTranslationAndLargeThresholdKeepFocusAndScaledHitTargets() {
+        canvas.setSize(1800, 1000);
+        var localized = new SkillsPresenter(input, PlayerTextResolver.forLocale(Locale.forLanguageTag("zz")),
+                () -> player, id -> xp, text -> text.length() * 8);
+        localized.open();
+        var original = input.panel();
+        int initialWidth = item(UiSemantics.Role.WINDOW).bounds().width();
+        press(KeyEvent.VK_SPACE);
+        xp.currentLevel = 98;
+        xp.currentXP = 9000000000000000000L;
+        xp.xpToNextLevel = Long.MAX_VALUE;
+        localized.refresh();
+        assert input.panel() == original;
+        assert item(UiSemantics.Role.CHECKBOX).focused();
+        var window = item(UiSemantics.Role.WINDOW).bounds();
+        var progress = item(UiSemantics.Role.PROGRESS);
+        var text = progress.semantics().name() + "     " + progress.semantics().value();
+        assert progress.bounds().width() >= text.length() * 8;
+        assert window.width() > initialWidth && window.width() <= area.width();
+        assert window.x() == (area.width() - window.width()) / 2;
+        var close = item(UiSemantics.Role.BUTTON).bounds();
+        int x = (close.x() + 4) * 2;
+        int y = (close.y() + 4) * 2;
+        assert x < area.width() - initialWidth;
+        input.mousePressed(new MouseEvent(canvas, MouseEvent.MOUSE_PRESSED, 0, 0, x, y, 1, false, 1));
+        input.drain();
+        assert input.panel() == original && item(UiSemantics.Role.BUTTON).focused();
+        input.mouseReleased(new MouseEvent(canvas, MouseEvent.MOUSE_RELEASED, 0, 0, x, y, 1, false, 1));
+        input.drain();
+        assert input.panel() == null;
+    }
+
+    @Test void shiftTabAndBlurCancelPendingCloseWithoutLosingSelection() {
+        presenter.open();
+        press(KeyEvent.VK_SPACE);
+        input.keyPressed(new KeyEvent(canvas, KeyEvent.KEY_PRESSED, 0, KeyEvent.SHIFT_DOWN_MASK,
+                KeyEvent.VK_TAB, KeyEvent.CHAR_UNDEFINED));
+        input.keyReleased(new KeyEvent(canvas, KeyEvent.KEY_RELEASED, 0, 0,
+                KeyEvent.VK_TAB, KeyEvent.CHAR_UNDEFINED));
+        input.drain();
+        assert item(UiSemantics.Role.BUTTON).focused();
+        input.keyPressed(new KeyEvent(canvas, KeyEvent.KEY_PRESSED, 0, 0,
+                KeyEvent.VK_SPACE, KeyEvent.CHAR_UNDEFINED));
+        input.focusLost(new FocusEvent(canvas, FocusEvent.FOCUS_LOST));
+        input.focusGained(new FocusEvent(canvas, FocusEvent.FOCUS_GAINED));
+        input.keyReleased(new KeyEvent(canvas, KeyEvent.KEY_RELEASED, 0, 0,
+                KeyEvent.VK_SPACE, KeyEvent.CHAR_UNDEFINED));
+        input.drain();
+        assert input.panel() != null;
+        assert item(UiSemantics.Role.BUTTON).focused();
+        assert item(UiSemantics.Role.CHECKBOX).semantics().value().equals("checked");
+        press(KeyEvent.VK_ENTER);
         assert input.panel() == null;
     }
 }
