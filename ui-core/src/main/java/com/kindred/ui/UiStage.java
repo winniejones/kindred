@@ -216,6 +216,13 @@ public final class UiStage {
         }
     }
 
+    public boolean requestFocus(ButtonBase control) {
+        if (!hasFocus || !control.enabled() || !active().scope.controls().contains(control)) return false;
+        active().focus.focus(control);
+        revealFocus();
+        return true;
+    }
+
     public void traverse(boolean backwards) {
         hasFocus = true;
         active().focus.traverse(active().scope, backwards);

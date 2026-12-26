@@ -31,6 +31,7 @@ public final class SkillsView {
         progress.setRange(value, maximum);
     }
 
+    public UiNode window() { return window; }
     public UiStage stage() { return stage; }
     public int height() { return window.height(); }
 }

@@ -30,7 +30,8 @@ interface Story {
         COMPLETE("progress-complete", "Progress · Complete", "Controls", Samples.progress(100)),
         DIALOG("dialog", "Confirmation dialog", "Overlays", Samples::dialog),
         CONFIRM("dialog-open", "Dialog · Open", "Overlays", Samples::confirmation),
-        SKILLS("skills", "Skills", "Game examples", SkillsStory::new);
+        SKILLS("skills", "Skills", "Game examples", SkillsStory::new),
+        SIDEBAR("sidebar", "Skills · Sidebar", "Game examples", SidebarStory::new);
 
         final String id;
         final String title;

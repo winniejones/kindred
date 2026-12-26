@@ -22,6 +22,16 @@ record StoryDocs(String usage, String code, String properties, String events, St
             case PARTIAL -> progress(60);
             case COMPLETE -> progress(100);
             case DIALOG, CONFIRM -> dialog(entry == Story.Entry.CONFIRM);
+            case SIDEBAR -> new StoryDocs("Walk with both panels open. Close Skills, reopen it and inspect Details.",
+                    """
+                    var actions = new UiRow(4, List.of(
+                        new KindredButton("Details", open),
+                        new KindredButton("Close", close)));""",
+                    "Two 176 × 100 slots share a sidebar. XP wraps at 100 on this demo path.",
+                    "Walk adds five XP. Trail highlights completed steps. Details and summary share units.",
+                    ACTIVATE + " Escape closes Details.",
+                    "Opening moves focus into the slot. Closing restores its launcher.",
+                    com.kindred.ui.game.SkillsView.class, SidebarStory.class);
             case SKILLS -> new StoryDocs("Practice adds five points. At 40, focus moves to Reset progress.",
                     """
                     var bar = new KindredProgressBar(
