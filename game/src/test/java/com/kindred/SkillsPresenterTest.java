@@ -139,4 +139,61 @@ class SkillsPresenterTest implements GameInput.Host {
         press(KeyEvent.VK_ENTER);
         assert input.panel() == null;
     }
+
+    private UiInspection.Item named(String name) {
+        return input.panel().inspect(area).items().stream().filter(i -> i.semantics().name().equals(name))
+                .findFirst().orElseThrow();
+    }
+
+    private void click(String name) {
+        var b = named(name).bounds();
+        int x = b.x() + b.width() / 2;
+        int y = b.y() + b.height() / 2;
+        input.mousePressed(new MouseEvent(canvas, MouseEvent.MOUSE_PRESSED, 0, 0, x, y, 1, false, 1));
+        input.mouseReleased(new MouseEvent(canvas, MouseEvent.MOUSE_RELEASED, 0, 0, x, y, 1, false, 1));
+        input.drain();
+    }
+
+    @Test void dockedOptionsShareUnitsAndDetailsRestoreFocus() {
+        presenter.dock(new Bounds(722, 230, 176, 268));
+        assert named("XP").semantics().value().equals("15 / 100");
+        assert input.panel().inspect(area).items().stream().noneMatch(UiInspection.Item::focused);
+        press(KeyEvent.VK_F6);
+        assert named("Skills").focused();
+        press(KeyEvent.VK_TAB);
+        press(KeyEvent.VK_ENTER);
+        assert named("XP as %").focused();
+        press(KeyEvent.VK_SPACE);
+        click("Details");
+        assert input.panel().hasModal() && named("Show percentage").semantics().value().equals("checked");
+        press(KeyEvent.VK_F6);
+        assert named("Show percentage").focused();
+        click("Show percentage");
+        click("Close");
+        assert !input.panel().hasModal() && named("Details").focused();
+        assert named("XP as %").semantics().value().equals("unchecked");
+        int y = named("XP as %").bounds().y();
+        click("Close");
+        assert named("Skills").focused() && named("XP as %").bounds().y() == y - 102;
+        click("Skills");
+        assert named("Details").focused() && named("XP").bounds().y() > named("XP as %").bounds().y();
+        assert xp.currentXP == 15;
+    }
+
+    @Test void dockedDetailsCannotRetainOldPlayerProgress() {
+        presenter.dock(new Bounds(722, 230, 176, 268));
+        click("Details");
+        player++;
+        xp = new ExperienceComponent(3, 80, 225);
+        presenter.refresh();
+        assert !input.panel().hasModal() && named("XP").semantics().value().equals("80 / 225");
+        xp = null;
+        presenter.refresh();
+        assert named("Details").disabled();
+        assert input.panel().inspect(area).items().stream()
+                .noneMatch(i -> i.semantics().role() == UiSemantics.Role.PROGRESS);
+        xp = new ExperienceComponent();
+        presenter.refresh();
+        assert !named("Details").disabled() && named("XP").semantics().value().equals("0 / 100");
+    }
 }

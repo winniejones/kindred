@@ -197,7 +197,7 @@ The next integration work is tracked in the [UI delivery plan](../roadmap/ui.md)
 
 Run `./gradlew :ui-playground:run --args="--story=sidebar"`. Use F6 for the preview,
 F7 for the XP slider and F8 to inspect focus. Switch between Forest and Dusk.
-Both slots start open and use 176 × 100 logical pixels each at the compact preset.
+The [game preview](game-input.md#docked-sidebar-preview) shares PanelStack with this story. In Playground both slots start open and use 176 × 100 logical pixels each at the compact preset.
 
 - Walk advances a local marker by five XP and wraps at 100. Trail toggles completed steps.
 - Tab to Skills or Options. Space or Enter closes the corresponding slot. Reopening appends it below the other one and focuses its first action.

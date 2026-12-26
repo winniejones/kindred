@@ -155,6 +155,39 @@ class GameInputTest implements GameInput.Host {
         assert clicks == 0 && presses == 0 && releases == 0;
     }
 
+    @Test void dockedSidebarOnlyTakesKeysWhileFocused() {
+        var stage = new UiStage(new KindredButton("Skills", () -> clicks++));
+        route.dock(stage, new Bounds(220, 0, 100, 100));
+        down(VK_W, 0);
+        tick();
+        assert keyboard.up;
+        down(VK_F6, 0);
+        up(VK_F6);
+        down(VK_SPACE, 0);
+        up(VK_SPACE);
+        tick();
+        assert clicks == 1 && !keyboard.up && !keyboard.space;
+        down(VK_ESCAPE, 0);
+        up(VK_ESCAPE);
+        down(VK_W, 0);
+        tick();
+        assert !keyboard.up && route.panel() == stage;
+        up(VK_W);
+        down(VK_W, 0);
+        tick();
+        assert keyboard.up;
+        mouse(MouseEvent.MOUSE_PRESSED, 500, 20);
+        mouse(MouseEvent.MOUSE_RELEASED, 500, 20);
+        tick();
+        assert clicks == 2 && !keyboard.up;
+        mouse(MouseEvent.MOUSE_PRESSED, 20, 320);
+        mouse(MouseEvent.MOUSE_RELEASED, 20, 320);
+        down(VK_E, 0);
+        tick();
+        assert chat && typed.equals(List.of(VK_E)) && route.panel() == stage;
+        assert presses == 1 && releases == 1;
+    }
+
     @Test void scaledInputRejectsOutsideAndZeroSizedSurfaces() {
         var view = new GameViewport(320, 200, 800, 600);
         assert view.logicalX(400) == 160 && view.logicalY(300) == 100;

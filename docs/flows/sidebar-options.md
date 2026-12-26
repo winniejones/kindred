@@ -2,7 +2,7 @@
 
 ## Syfte
 
-The Options launcher reserves a place for settings in the game. The [UI roadmap](../roadmap/ui.md) treats the settings migration as a later step, separate from the Playground preview.
+This flow describes the default layout. The [opt-in sidebar](../architecture/game-input.md#docked-sidebar-preview) adds an XP display preference, keyboard focus and immediate reflow when either slot closes.
 
 ## Vem använder det
 

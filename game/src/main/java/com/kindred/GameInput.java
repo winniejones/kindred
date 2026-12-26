@@ -33,7 +33,9 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
     private UiStage panel;
     private Bounds bounds;
     private Owner pointer;
-    private boolean popup;
+    private enum Mode { PANEL, POPUP, SIDEBAR }
+    private Mode mode = Mode.PANEL;
+    private boolean sidebarFocused;
     private boolean focused = true;
 
     GameInput(Component canvas, int width, int height, Keyboard keyboard, InputState legacy, Host host) {
@@ -61,16 +63,35 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
     void dismiss() {
         cancel();
         panel = null;
-        popup = false;
+        mode = Mode.PANEL;
     }
 
     void showPopup(UiStage stage, Bounds area) {
         show(stage, area);
-        popup = true;
+        mode = Mode.POPUP;
+    }
+
+    void dock(UiStage stage, Bounds area) {
+        cancel();
+        panel = stage;
+        mode = Mode.SIDEBAR;
+        sidebarFocused = false;
+        bounds = area;
+        panel.arrange(new Bounds(0, 0, width, height));
+    }
+
+    private void focusSidebar(boolean value) {
+        if (sidebarFocused == value) return;
+        cancel();
+        sidebarFocused = value;
+        if (value) {
+            host.chatFocus(false);
+            panel.resume();
+        }
     }
 
     void show(UiStage stage, Bounds area) {
-        popup = false;
+        mode = Mode.PANEL;
         cancel();
         host.chatFocus(false);
         panel = stage;
@@ -117,10 +138,15 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
             if (previous == Owner.CHAT && host.chatting() && code != KeyEvent.VK_ENTER) host.type(event);
             return;
         }
-        if (panel != null) {
+        if (mode == Mode.SIDEBAR && code == KeyEvent.VK_F6 && !panel.hasModal()) {
+            focusSidebar(!sidebarFocused);
+            return;
+        }
+        if (panel != null && (mode != Mode.SIDEBAR || sidebarFocused)) {
             if (code == KeyEvent.VK_ESCAPE) {
                 if (!panel.closeModal()) {
-                    dismiss();
+                    if (mode == Mode.SIDEBAR) focusSidebar(false);
+                    else dismiss();
                 }
             } else if (code == KeyEvent.VK_TAB) {
                 panel.traverse(event.isShiftDown());
@@ -162,7 +188,8 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
 
     private void routePointer(int id, int x, int y, int wheel) {
         if (!focused) return;
-        boolean over = panel != null && bounds.contains(x, y);
+        boolean over = panel != null && (bounds.contains(x, y)
+                || (mode == Mode.SIDEBAR && panel.hasModal()));
         boolean blocked = panel != null && (over || panel.hasModal());
         if (id == MouseEvent.MOUSE_WHEEL) {
             if (over) panel.wheel(x, y, wheel);
@@ -173,11 +200,15 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
                 blocked || pointer == Owner.PANEL ? -1 : y);
         if (id == MouseEvent.MOUSE_PRESSED) {
             if (blocked) {
+                if (mode == Mode.SIDEBAR) focusSidebar(true);
                 pointer = Owner.PANEL;
                 if (over) panel.pointerDown(x, y);
             } else {
-                if (panel != null) {
-                    boolean consume = popup;
+                if (mode == Mode.SIDEBAR) {
+                    focusSidebar(false);
+                    legacy.updateMousePosition(x, y);
+                } else if (panel != null) {
+                    boolean consume = mode == Mode.POPUP;
                     dismiss();
                     if (consume) return;
                     legacy.updateMousePosition(x, y);
@@ -222,7 +253,7 @@ final class GameInput extends MouseAdapter implements KeyListener, FocusListener
     @Override public void focusGained(FocusEvent e) {
         pending.add(() -> {
             focused = true;
-            if (panel != null) panel.resume();
+            if (panel != null && (mode != Mode.SIDEBAR || sidebarFocused)) panel.resume();
         });
     }
 }

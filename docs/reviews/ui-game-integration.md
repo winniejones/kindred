@@ -1,8 +1,8 @@
 # Architecture checkpoint — Skills preview
 
-**Decision for this branch** Keep the sidebar as the default. Keep the centered popup behind
-`--skills-preview`. Hold the Options migration until the desktop checks below pass
-and we choose the normal in-game interaction.
+**Decision for this branch** Keep the sidebar as the default. Compare `--skills-preview` with
+`--sidebar-preview` in separate runs. Hold default rollout and further panel
+migrations until the desktop checks pass.
 
 ## Why keep both for now?
 
@@ -26,7 +26,15 @@ cover both orders, reflow, restored focus, constrained height, shared XP and
 units, and modal isolation. A local Walk action is available while both summaries
 are visible. This does not verify actual movement, keyboard handoff from the
 legacy sidebar, or chat. Test these in game before deciding on a default.
-Keep ordering in the story until a second consumer needs it.
+The [docked preview](../architecture/game-input.md#docked-sidebar-preview)
+is now the second consumer. Both hosts use [PanelStack](../../ui-game/src/main/java/com/kindred/ui/game/PanelStack.java)
+for launcher order, immediate reflow and focus restoration. The game supplies
+a session preference for XP units. Trail and Walk remain Playground fixtures.
+
+![Docked Skills and Options with test data at 2×](sidebar-preview.png)
+
+This isolated Java2D render shows 65 of 150 XP. The actual desktop host and
+legacy button replacement still need verification.
 
 ## Boundaries
 
@@ -54,7 +62,7 @@ bounds and then with measured bounds.
 
 ## Verification
 
-The isolated Java 21 run covered 51 UI and 11 game input and presenter test
+The isolated Java 21 run covered 51 UI and 14 game input and presenter test
 methods using an assertion runner. All 34 Playground visual baselines matched.
 [Presenter tests](../../game/src/test/java/com/kindred/SkillsPresenterTest.java)
 cover long text, 2× hit testing after resizing, Shift+Tab, a held Space across

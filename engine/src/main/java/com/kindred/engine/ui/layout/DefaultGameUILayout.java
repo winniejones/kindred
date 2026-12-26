@@ -64,6 +64,12 @@ public final class DefaultGameUILayout {
     // --- Public Facade Methods ---
     // Expose methods from child widgets that the rest of the game might need to call
 
+    public java.awt.Rectangle replaceButtonBar(int windowWidth) {
+        var area = sidebarWidget.replaceButtonBar();
+        area.translate(windowWidth - com.kindred.engine.ui.Const.SIDEBAR_WIDTH, 0);
+        return area;
+    }
+
     public void useSkillsPopup(Runnable open) {
         sidebarWidget.useSkillsPopup(open);
     }

@@ -867,7 +867,13 @@ public class GameMain extends Canvas implements Runnable {
 
     public static void main(String[] args) {
         GameMain game = new GameMain();
-        if (List.of(args).contains("--skills-preview")) game.gameUILayout.useSkillsPopup(game.skills::open);
+        var flags = List.of(args);
+        if (flags.contains("--sidebar-preview") && !flags.contains("--ui-input-check")) {
+            var slot = game.gameUILayout.replaceButtonBar(WINDOW_WIDTH);
+            game.skills.dock(new Bounds(slot.x, slot.y, slot.width, slot.height));
+        } else if (flags.contains("--skills-preview")) {
+            game.gameUILayout.useSkillsPopup(game.skills::open);
+        }
         game.frame = new JFrame(TITLE);
         game.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         game.frame.setResizable(false);

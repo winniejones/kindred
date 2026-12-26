@@ -196,6 +196,12 @@ public final class SidebarWidget extends UIPanel {
         playerStatsPanel.setPlayerId(newPlayerId); // Assumes PlayerStatsPanel has this method
     }
 
+    public Rectangle replaceButtonBar() {
+        buttonBarPanel.setActive(false);
+        return new Rectangle(margin, panelsStartY - margin - Const.BAR_HEIGHT,
+                size.x - 2 * margin, size.y - panelsStartY + Const.BAR_HEIGHT);
+    }
+
     public void useSkillsPopup(Runnable open) {
         skillsButton.setToggleable(false);
         setSkillsButtonAction(open);
