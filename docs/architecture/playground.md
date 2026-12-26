@@ -42,6 +42,7 @@ preview receive keys through separate focused components.
 | ID | What to try | Expected result |
 | --- | --- | --- |
 | [skills](../../ui-playground/src/main/java/com/kindred/ui/playground/SkillsStory.java) | Practice to 40. Open Reset, Tab, Escape, reopen and confirm. | Disabled buttons leave traversal. Cancel has initial focus. Escape returns to Reset. Confirm resets to zero. |
+| [sidebar](../../ui-playground/src/main/java/com/kindred/ui/playground/SidebarStory.java) | Close the upper slot, reopen it and repeat with the other slot. Walk, open Details, switch units and press Escape. | The lower slot moves up. Close restores focus to the launcher. Details returns focus to its opener. |
 | [sizing](../../ui-playground/src/main/java/com/kindred/ui/playground/SizingStory.java) | Grow the window in both directions. | The first block stays 112 pixels wide. The next fits its label. Fill receives the rest. The second row splits evenly and the last panel grows vertically. |
 | `colors` | Start with --dusk and compare the palette. | Swatches use the selected theme. |
 | `buttons` | Advance the cycle, then disable the button. | Further activation is blocked while disabled. |
@@ -85,6 +86,7 @@ inspector. When an example has no fields, F7 can focus Clear after an event.
 | Checkbox variants | Label, checked and disabled state |
 | Progress variants | Label, value and percentage display |
 | Skills | Tracking points |
+| Skills · Sidebar | XP from 0 to 99 |
 
 The Actions list keeps the latest 100 preview actions, newest first. Property
 edits update the component silently. Clear empties only the log. Ctrl+R and
@@ -190,6 +192,19 @@ The next integration work is tracked in the [UI delivery plan](../roadmap/ui.md)
 | P1.3 · Complete | Inspect focus, tab order, bounds, clipping, roles and accessible names. | Overlay identifies the active modal and flags unnamed controls. Verify actual screen reader output separately after platform integration. |
 | P1.4 · Complete | Add headless story checks and repeatable render snapshots. | Run every ID with fixed viewport, font and fixtures. Fail on missing examples or unexpected behavior. Review image changes per theme. |
 | P2 · Complete | Show short usage examples, owning source and keyboard help alongside each story. | A contributor can implement a second consumer without reading the Swing host. |
+
+## Compact sidebar prototype
+
+Run `./gradlew :ui-playground:run --args="--story=sidebar"`. Use F6 for the preview,
+F7 for the XP slider and F8 to inspect focus. Switch between Forest and Dusk.
+Both slots start open and use 176 × 100 logical pixels each at the compact preset.
+
+- Walk advances a local marker by five XP and wraps at 100. Trail toggles completed steps.
+- Tab to Skills or Options. Space or Enter closes the corresponding slot. Reopening appends it below the other one and focuses its first action.
+- Open Details and change the XP slider while the dialog is open. The same progress and percentage setting survive dismissal. The modal blocks Walk.
+- Reset with Ctrl+R to restore the initial order and 35 XP.
+
+[Forest](../../ui-playground/src/test/visual/expected/forest/sidebar.png) · [Dusk](../../ui-playground/src/test/visual/expected/dusk/sidebar.png)
 
 ## Game migration checkpoints
 

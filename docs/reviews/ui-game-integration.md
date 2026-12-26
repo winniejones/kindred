@@ -19,13 +19,14 @@ The current 296 px Skills window alone would end at y = 543.
 | Gameplay | Sidebar can stay visible during play | The panel owns the keyboard. Simulation continues. |
 | Progression | Legacy Skills slot has no XP content | Read-only player level, XP and percentage |
 
-**Next prototype** In Playground, exercise a 176 × 100 summary beside a second
-slot in both opening orders. Use the same values and percentage state. Try a
-details action for the larger view. Check keyboard access from the launcher,
-focus return on close, reflow after closing the upper slot and unblocked movement
-when a summary is visible but unfocused. Reuse the current layout primitives.
-Implement shared stacking only if the second panel needs it. Record the final
-interaction choice after a playtest.
+**Prototype reviewed in isolation** The [sidebar story](../architecture/playground.md#compact-sidebar-prototype)
+uses two 176 × 100 slots, with a second slot for a local Trail option.
+[Tests](../../ui-playground/src/test/java/com/kindred/ui/playground/SidebarStoryTest.java)
+cover both orders, reflow, restored focus, constrained height, shared XP and
+units, and modal isolation. A local Walk action is available while both summaries
+are visible. This does not verify actual movement, keyboard handoff from the
+legacy sidebar, or chat. Test these in game before deciding on a default.
+Keep ordering in the story until a second consumer needs it.
 
 ## Boundaries
 
@@ -53,8 +54,8 @@ bounds and then with measured bounds.
 
 ## Verification
 
-The isolated Java 21 run covered 47 UI and 11 game input and presenter test
-methods using an assertion runner. All 32 Playground visual baselines matched.
+The isolated Java 21 run covered 51 UI and 11 game input and presenter test
+methods using an assertion runner. All 34 Playground visual baselines matched.
 [Presenter tests](../../game/src/test/java/com/kindred/SkillsPresenterTest.java)
 cover long text, 2× hit testing after resizing, Shift+Tab, a held Space across
 focus loss, level changes, replacement and dismissal. The test-only zz bundle
