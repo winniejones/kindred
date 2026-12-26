@@ -101,6 +101,8 @@ public final class UiStage {
         arrange(new Bounds(x, y, Math.max(0, width), layers.getFirst().root.measure(width).height()));
     }
 
+    public void relayout() { arrange(area, modalArea); }
+
     public void arrange(Bounds bounds) {
         arrange(bounds, bounds);
     }

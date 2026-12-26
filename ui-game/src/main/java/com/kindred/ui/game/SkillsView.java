@@ -10,13 +10,14 @@ public final class SkillsView {
     public record Labels(String title, String percentage, String keyboard) {}
 
     private final KindredProgressBar progress;
+    private final KindredCheckbox units;
     private final UiNode window;
     private final UiStage stage;
 
     public SkillsView(ThemeSource theme, Labels labels, UiNode actions,
                       Consumer<Boolean> onPercentage, ToIntFunction<String> metrics) {
         progress = new KindredProgressBar(theme, "", 1);
-        var units = new KindredCheckbox(theme, labels.percentage(), false, checked -> {
+        units = new KindredCheckbox(theme, labels.percentage(), false, checked -> {
             progress.setPercentage(checked);
             onPercentage.accept(checked);
         });
@@ -24,6 +25,11 @@ public final class SkillsView {
         window = new KindredWindow(theme, labels.title(), content,
                 new UiText(labels.keyboard(), theme::muted, 32));
         stage = new UiStage(window, metrics);
+    }
+
+    public void setPercentage(boolean checked) {
+        units.setChecked(checked);
+        progress.setPercentage(checked);
     }
 
     public void update(String label, long value, long maximum) {
