@@ -171,7 +171,7 @@ public final class UiStage {
 
     public void paint(UiRenderer renderer) {
         for (Layer layer : layers) {
-            if (layer != layers.getFirst()) renderer.fill(modalArea, 0xbb081210);
+            if (layer != layers.getFirst()) renderer.modalBackdrop(modalArea, 0xbb081210);
             for (var t : layer.targets) t.paint(renderer);
         }
     }

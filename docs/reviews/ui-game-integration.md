@@ -4,6 +4,8 @@
 `--sidebar-preview` in separate runs. Hold default rollout and further panel
 migrations until the desktop checks pass.
 
+Desktop feedback confirmed functionality in the docked preview and reported some lag. See the [performance checkpoint](sidebar-performance.md) for measurements and remaining desktop validation.
+
 ## Why keep both for now?
 
 The [sidebar](../../engine/src/main/java/com/kindred/engine/ui/widgets/SidebarWidget.java)

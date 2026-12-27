@@ -23,7 +23,6 @@ import com.kindred.ui.design.KindredProgressBar;
 import com.kindred.ui.design.KindredButton;
 import com.kindred.ui.design.KindredDialog;
 import com.kindred.ui.design.KindredTheme;
-import com.kindred.ui.java2d.Java2dRenderer;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
@@ -56,12 +55,14 @@ public class GameMain extends Canvas implements Runnable {
 
     // Rendering Buffer
     private final BufferedImage image;
+    private final GameOverlayRenderer overlayRenderer;
     private final int[] pixels;
 
     // Core Engine Components
     private final Screen screen;
     private final GameInput input;
     private final SkillsPresenter skills;
+    private FrameTimings timings;
     private final Keyboard keyboard;
     private final EntityManager entityManager;
     private final Level level;
@@ -115,6 +116,7 @@ public class GameMain extends Canvas implements Runnable {
         requestFocusInWindow();
 
         image = new BufferedImage(WINDOW_WIDTH, WINDOW_HEIGHT, BufferedImage.TYPE_INT_RGB);
+        overlayRenderer = new GameOverlayRenderer(image);
         pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
 
         // --- Core Component Initialization ---
@@ -441,6 +443,7 @@ public class GameMain extends Canvas implements Runnable {
         double delta = 0;
         long timer = System.currentTimeMillis();
         int frames = 0, updates = 0;
+        long nextPerfReport = System.nanoTime() + 5_000_000_000L;
         log.info("Game loop starting...");
 
         while (running) {
@@ -449,6 +452,9 @@ public class GameMain extends Canvas implements Runnable {
             // Prevent spiral of death if lagging badly
             if (elapsed < 0) elapsed = 0;
             if (elapsed > nsPerUpdate * 10) elapsed = (long) (nsPerUpdate * 10); // Cap max elapsed time
+            if (timings != null && now - lastTime > elapsed) {
+                timings.dropped((long) ((now - lastTime - elapsed) / nsPerUpdate));
+            }
             lastTime = now;
             delta += elapsed / nsPerUpdate;
 
@@ -461,7 +467,9 @@ public class GameMain extends Canvas implements Runnable {
             while (delta >= 1 && updatesThisCycle < maxUpdatesPerFrame) {
                 // Calculate deltaTime in seconds for this update tick
                 float deltaTime = (float) nsPerUpdate / 1_000_000_000.0f;
+                long updateStarted = timingStart();
                 update(deltaTime); // Pass delta time to update logic
+                timingEnd(FrameTimings.Phase.UPDATE, updateStarted);
                 updates++;
                 delta--;
                 updated = true; // Mark that an update occurred
@@ -470,11 +478,13 @@ public class GameMain extends Canvas implements Runnable {
             // If loop exited due to maxUpdates, reset delta partially to avoid losing time entirely
             if (updatesThisCycle == maxUpdatesPerFrame && delta > 1) {
                 log.warn("Falling behind! Skipped {} updates.", (int) delta);
+                if (timings != null) timings.dropped((long) delta - 1);
                 delta = 1; // Allow at least one update next cycle if still lagging
             }
 
             // Render if an update occurred (or based on separate rendering timer if needed)
             if (updated) {
+                if (timings != null) timings.frameStarted(System.nanoTime());
                 render();
                 frames++;
             } else {
@@ -486,6 +496,11 @@ public class GameMain extends Canvas implements Runnable {
                 }
             }
 
+
+            if (timings != null && now >= nextPerfReport) {
+                log.info("{}", timings.reportAndReset());
+                nextPerfReport = now + 5_000_000_000L;
+            }
 
             // Update FPS/UPS counter every second
             if (System.currentTimeMillis() - timer >= 1000) {
@@ -507,7 +522,9 @@ public class GameMain extends Canvas implements Runnable {
      */
     private void update(float deltaTime) {
         forestCrisisRecoveredPlayerThisFrame = false;
+        long inputStarted = timingStart();
         input.drain();
+        timingEnd(FrameTimings.Phase.INPUT, inputStarted);
         keyboard.update();
 
         // --- Update Systems in Order ---
@@ -538,10 +555,19 @@ public class GameMain extends Canvas implements Runnable {
         // ----------------------------------
     }
 
+    private long timingStart() {
+        return timings == null ? 0 : System.nanoTime();
+    }
+
+    private void timingEnd(FrameTimings.Phase phase, long start) {
+        if (timings != null) timings.record(phase, System.nanoTime() - start);
+    }
+
     /** Renders the current game state. */
     private void render() {
         BufferStrategy bs = getBufferStrategy();
         if (bs == null) { createBufferStrategy(3); return; }
+        long worldStarted = timingStart();
         // Prepare screen for drawing
         screen.clear();
 
@@ -552,6 +578,7 @@ public class GameMain extends Canvas implements Runnable {
 
         // --- Draw buffer to screen ---
         System.arraycopy(screen.pixels, 0, pixels, 0, pixels.length);
+        timingEnd(FrameTimings.Phase.WORLD, worldStarted);
 
         // Get Graphics and Render UI
         Graphics g = null;
@@ -559,14 +586,13 @@ public class GameMain extends Canvas implements Runnable {
             g = image.getGraphics(); // Get graphics for the image we draw to the canvas
             if (g != null) {
                 // --- Render UI Layer ---
+                long legacyStarted = timingStart();
                 uiManager.render(g);
+                timingEnd(FrameTimings.Phase.LEGACY_UI, legacyStarted);
                 if (input.panel() != null) {
-                    var overlay = image.createGraphics();
-                    try {
-                        input.panel().paint(new Java2dRenderer(overlay));
-                    } finally {
-                        overlay.dispose();
-                    }
+                    long overlayStarted = timingStart();
+                    overlayRenderer.paint(input.panel());
+                    timingEnd(FrameTimings.Phase.RETAINED_UI, overlayStarted);
                 }
             }
         } catch (Exception e) {
@@ -578,6 +604,7 @@ public class GameMain extends Canvas implements Runnable {
         }
 
         // 5. Draw the final image (with game + UI) to the screen (Canvas)
+        long presentStarted = timingStart();
         Graphics screenGraphics = null;
         try {
             screenGraphics = bs.getDrawGraphics(); // Get graphics for the actual canvas buffer
@@ -601,6 +628,8 @@ public class GameMain extends Canvas implements Runnable {
             }
         } catch (IllegalStateException e) {
             log.error("BufferStrategy error on show()", e);
+        } finally {
+            timingEnd(FrameTimings.Phase.PRESENT, presentStarted);
         }
     }
 
@@ -868,6 +897,7 @@ public class GameMain extends Canvas implements Runnable {
     public static void main(String[] args) {
         GameMain game = new GameMain();
         var flags = List.of(args);
+        if (flags.contains("--perf")) game.timings = new FrameTimings();
         if (flags.contains("--sidebar-preview") && !flags.contains("--ui-input-check")) {
             var slot = game.gameUILayout.replaceButtonBar(WINDOW_WIDTH);
             game.skills.dock(new Bounds(slot.x, slot.y, slot.width, slot.height));

@@ -5,6 +5,10 @@ public interface UiRenderer {
     void fill(Bounds bounds, int argb);
     void centeredText(Bounds bounds, String text, int argb);
 
+    default void modalBackdrop(Bounds bounds, int argb) {
+        fill(bounds, argb);
+    }
+
     default void ellipsizedText(Bounds bounds, String text, int argb) {
         centeredText(bounds, text, argb);
     }

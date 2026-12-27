@@ -40,3 +40,15 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+tasks.register('sidebarPaintProbe', JavaExec) {
+    group = 'verification'
+    description = 'Measure retained sidebar painting in a headless logical game buffer'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kindred.SidebarPaintProbe'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    systemProperty 'java.awt.headless', 'true'
+}
