@@ -4,7 +4,7 @@
 `--sidebar-preview` in separate runs. Hold default rollout and further panel
 migrations until the desktop checks pass.
 
-Desktop feedback confirmed functionality in the docked preview and reported some lag. See the [performance checkpoint](sidebar-performance.md) for measurements and remaining desktop validation.
+Desktop feedback confirmed functionality in the docked preview. The initial lag was addressed by optimizing terrain rendering, and the warm retest reached 60 FPS. See the [performance checkpoint](sidebar-performance.md) for measurements and remaining desktop validation.
 
 ## Why keep both for now?
 
@@ -35,8 +35,7 @@ a session preference for XP units. Trail and Walk remain Playground fixtures.
 
 ![Docked Skills and Options with test data at 2×](sidebar-preview.png)
 
-This isolated Java2D render shows 65 of 150 XP. The actual desktop host and
-legacy button replacement still need verification.
+This isolated Java2D render shows 65 of 150 XP. Subsequent desktop feedback and a screenshot confirmed that the docked host renders and the legacy button bar is replaced. Detailed parity checks remain listed below.
 
 ## Boundaries
 

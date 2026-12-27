@@ -2,8 +2,8 @@
 
 Desktop feedback confirmed the sidebar interactions work and reported lag primarily
 while Details is open. The local paint probe reproduced a higher cost when the
-modal shades the entire canvas. Actual desktop frame timings are still needed. Keep the legacy layout as the default until
-the performance comparison is complete.
+modal shades the entire canvas. The subsequent desktop timings identify terrain conversion as the dominant cost.
+Keep the legacy layout as the default until the remaining parity checks pass.
 
 ## Desktop findings
 
@@ -21,7 +21,7 @@ frames. Frame-weighted means are shown in milliseconds.
 
 The update rate remained around 60 UPS, with around 28 FPS and no estimated
 dropped updates. World takes roughly 81% of the frame interval in these
-samples. The UI migration remains gated on a desktop retest.
+samples. The terrain optimization below addresses this result.
 
 ## Terrain optimization
 
@@ -52,6 +52,38 @@ color-key behavior, transparency and changing image contents between frames.
 The next `--perf` output breaks WORLD into TERRAIN, ENTITIES, WORLD_DEBUG
 and WORLD_COPY. All four are included in WORLD. Screen clear is also included
 in WORLD. Collect new desktop samples to identify any remaining expensive path.
+
+## Desktop retest after terrain optimization
+
+The player reported a noticeable improvement. The warm five-second sample
+at 15:35:48.598 contains 300 updates and 300 rendered frames. The supplied
+logs show sustained 60 FPS and 60 UPS after the initial warm-up.
+
+| Phase | Before (570 frames) | After (300 frames) |
+| --- | ---: | ---: |
+| World | 28.61 ms | 2.09 ms |
+| Terrain | Not instrumented | 0.81 ms |
+| Entities | Not instrumented | 0.55 ms |
+| World debug | Not instrumented | 0.09 ms |
+| World copy | Not instrumented | 0.38 ms |
+| Legacy UI | 3.48 ms | 3.93 ms |
+| Retained UI | 0.14 ms | 0.20 ms |
+| Present | 2.58 ms | 5.85 ms |
+| Frame gap | 35.28 ms | 16.67 ms |
+| Frame gaps above 20 ms | 570 / 570 | 7 / 300 |
+| Estimated dropped updates | 0 | 0 |
+
+World rendering is about 93% faster in the supplied warm desktop samples.
+The first five-second window included a 1,072.82 ms maximum in ENTITIES
+and 64 estimated dropped updates during startup, so it is excluded from
+the warm comparison. Investigate startup separately if it remains disruptive.
+The exact expensive startup operation has not been identified.
+
+The reported steady-state lag has been addressed for this sampled session.
+The legacy UI and presentation remain the largest measured phases in the
+warm frame, but the frame rate now reaches the current 60 Hz target. Keep the
+timing flag for future migration checks. These samples do not establish parity
+across every scene and input state or the unflagged layout.
 
 ## Isolated paint measurements
 
@@ -125,4 +157,4 @@ choosing a fix.
 34 Playground visual baselines matched. The timing aggregation test checks
 window reset, missing phases, slow gaps and dropped-update reporting. The
 desktop instrumentation wiring and full Gradle build remain unverified in
-the headless environment. The three isolated terrain tests also passed with a temporary no-op logger in the extracted Screen source. The full Gradle build and desktop retest remain pending.
+the headless environment. The three isolated terrain tests also passed with a temporary no-op logger in the extracted Screen source. The full Gradle test-suite result has not been supplied. Desktop execution and the warm steady-state retest are confirmed above.
