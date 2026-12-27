@@ -1,0 +1,24 @@
+# FLOW-game-chat: focus, typing does not control the player, submit, leave with Escape
+press CTRL+ENTER
+expect chat.focused == true
+save x player.x
+save bandages supplies.bandages
+type bad fed wolf
+expect chat.draft == "bad fed wolf"
+expect player.x == $x
+expect supplies.bandages == $bandages
+expect player.attacking == false
+press BACK_SPACE
+expect chat.draft == "bad fed wol"
+shot draft
+press ENTER
+expect chat.last == "You: bad fed wol"
+expect chat.draft == ""
+press ESCAPE
+expect chat.focused == false
+hold D 20
+expect player.x > $x
+click chat-input
+expect chat.focused == true
+click 300 100
+expect chat.focused == false

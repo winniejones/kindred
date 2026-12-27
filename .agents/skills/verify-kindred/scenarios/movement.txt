@@ -1,0 +1,23 @@
+# FLOW-player-movement: walk in four directions, stop on release, stop at walls
+save x0 player.x
+hold D 30
+expect player.x > $x0
+expect player.facing == RIGHT
+save x1 player.x
+tick 30
+expect player.x == $x1
+hold LEFT 30
+expect player.x == $x0
+save y0 player.y
+hold S 20
+expect player.y > $y0
+hold UP 20
+expect player.y == $y0
+expect player.facing == UP
+hold A 200
+save wall player.x
+hold A 60
+expect player.x == $wall
+expect player.x >= 16
+expect player.x <= 32
+shot at-wall

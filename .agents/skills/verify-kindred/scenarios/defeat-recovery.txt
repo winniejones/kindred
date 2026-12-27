@@ -1,0 +1,17 @@
+# FLOW-player-defeat-recovery: a wolf defeats the player, who recovers at the Safe Place and loses one bandage
+walk trail
+press E
+walk wolf-1
+until chat contains "You come to at the Safe Place" within 7200
+expect player.inSafePlace == true
+expect player.dead == false
+expect player.hp == 55
+expect supplies.bandages == 2
+expect supplies.food == 2
+expect supplies.cacheClaimed == false
+expect crisis.sign.PREDATOR_TRAIL == true
+expect wolf-1.state != PURSUING
+shot recovered
+save x player.x
+hold A 20
+expect player.x < $x

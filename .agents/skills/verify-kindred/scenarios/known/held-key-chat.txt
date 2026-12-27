@@ -1,0 +1,10 @@
+# Known issue in FLOW-game-chat: a key released while chat has focus stays held. FAIL means it is still there
+down D
+tick 10
+press CTRL+ENTER
+up D
+press ESCAPE
+save x player.x
+tick 60
+shot after-release
+expect player.x == $x

@@ -1,0 +1,17 @@
+# FLOW-forest-crisis-wolf-defeats: two defeated wolves make the combat outcome ready
+walk wolf-1
+down SPACE
+until wolf-1.state == DEFEATED within 1200
+up SPACE
+expect crisis.predatorDefeats == 1
+expect crisis.readiness == NONE
+expect chat contains "The wolf is driven off."
+shot first-defeat
+walk wolf-2
+down SPACE
+until wolf-2.state == DEFEATED within 1200
+up SPACE
+expect crisis.predatorDefeats == 2
+expect crisis.readiness == COMBAT
+expect player.dead == false
+shot second-defeat

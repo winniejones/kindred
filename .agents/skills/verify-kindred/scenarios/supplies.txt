@@ -1,0 +1,34 @@
+# FLOW-player-recovery-supplies: bandage, food over time, emergency cache once, empty supplies
+walk safe-place
+set hp 20
+press B
+expect player.hp == 55
+expect supplies.bandages == 2
+expect chat.last contains "You bind the wound"
+press F
+expect supplies.foodActive == true
+expect chat.last contains "You eat"
+press F
+expect supplies.food == 1
+expect chat.last contains "already recovering"
+wait 5
+expect player.hp > 68
+expect player.hp < 72
+wait 6
+expect player.hp == 85
+expect supplies.foodActive == false
+press E
+expect chat.last contains "You find an emergency cache"
+expect supplies.bandages == 3
+expect supplies.food == 2
+press E
+expect chat.last contains "The emergency cache is empty"
+expect supplies.bandages == 3
+press B
+expect player.hp == 110
+press B
+press B
+expect supplies.bandages == 0
+press B
+expect chat.last contains "No bandages remain"
+shot empty

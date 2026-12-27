@@ -1,0 +1,19 @@
+# FLOW-forest-crisis-investigate: hear the Shepherd, examine the trail, nothing out of range
+expect chat contains "Press E when you are close enough"
+save lines chat.lines
+press E
+expect chat.lines == $lines
+walk shepherd
+press E
+expect chat.last contains "A wolf came at the lower pen"
+shot shepherd-report
+walk farm
+expect crisis.sign.PREDATOR_TRAIL == false
+save lines chat.lines
+press E
+expect chat.lines == $lines
+walk trail
+press E
+expect crisis.sign.PREDATOR_TRAIL == true
+expect chat.last contains "Deep paw marks"
+shot trail

@@ -1,0 +1,18 @@
+# FLOW-sidebar-options: open and close Skills and Options with the mouse
+click "Options"
+expect window.Options.open == true
+shot options
+click "X" in "Options"
+expect window.Options.open == false
+expect button.Options.toggled == false
+click "Skills"
+click "Options"
+expect window.Skills.open == true
+expect window.Options.open == true
+ui
+check-ui
+shot both
+click "Options"
+click "Skills"
+expect window.Skills.open == false
+expect window.Options.open == false

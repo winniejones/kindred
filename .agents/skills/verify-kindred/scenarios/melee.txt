@@ -1,0 +1,20 @@
+# FLOW-player-melee: a swing blocks walking, misses out of range, hits for 10 and respects the cooldown
+press SPACE
+expect player.attacking == true
+save x player.x
+hold D 5
+expect player.x == $x
+until player.attacking == false within 120
+hold D 5
+expect player.x > $x
+walk 560 440
+expect wolf-1.distance > 45
+press SPACE
+expect wolf-1.hp == 20
+until player.attacking == false within 120
+walk wolf-1 within 40
+press SPACE
+expect wolf-1.hp == 10
+shot hit
+press SPACE
+expect wolf-1.hp == 10

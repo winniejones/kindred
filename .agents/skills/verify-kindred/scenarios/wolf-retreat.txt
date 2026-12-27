@@ -1,0 +1,24 @@
+# FLOW-wolf-encounter-retreat: warning, contact, escape to the Safe Place, wolf returns home
+walk safe-place
+walk 560 400
+until wolf-1.state == WARNING within 60
+expect chat contains "A low growl"
+shot warning
+tick 60
+expect wolf-1.state == WARNING
+walk 560 470
+until wolf-1.state == PURSUING within 60
+expect chat contains "closes in"
+shot contact
+walk safe-place
+expect chat contains "The wolf falls back"
+expect player.inSafePlace == true
+until wolf-1.state == IDLE_AT_HOME within 600
+expect wolf-1.x == 560
+expect wolf-1.y == 496
+save hp player.hp
+tick 120
+expect player.hp >= $hp
+expect wolf-2.state == IDLE_AT_HOME
+expect wolf-3.state == IDLE_AT_HOME
+shot after-retreat
