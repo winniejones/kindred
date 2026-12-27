@@ -8,6 +8,8 @@ import java.awt.image.DataBufferInt;
 import java.awt.image.DirectColorModel;
 import java.awt.image.WritableRaster;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Random;
 
 @Slf4j
@@ -20,6 +22,8 @@ public class Screen {
     private final Random random = new Random();
 
     private final int ALPHA_COL = 0xffff00ff;
+    private record TilePixels(int width, int[] pixels, boolean hasColorKey) {}
+    private final Map<BufferedImage, TilePixels> frameTiles = new IdentityHashMap<>();
 
     // --- Internal BufferedImage for Graphics context ---
     // Create a BufferedImage that WRAPS the existing pixels array.
@@ -66,6 +70,7 @@ public class Screen {
 
     public void clear() {
         Arrays.fill(pixels, 0);
+        frameTiles.clear();
     }
 
     public void setOffset(int xOffset, int yOffset) {
@@ -169,6 +174,47 @@ public class Screen {
                 }
             }
         }
+    }
+
+    /** Terrain images remain unchanged during a frame. Clear invalidates decoded tiles. */
+    public void drawTileWithOffset(int xp, int yp, BufferedImage sprite) {
+        if (sprite == null) return;
+        xp -= xOffset;
+        yp -= yOffset;
+
+        int startX = Math.max(0, xp);
+        int startY = Math.max(0, yp);
+        int endX = Math.min(width, xp + sprite.getWidth());
+        int endY = Math.min(height, yp + sprite.getHeight());
+        if (startX >= endX || startY >= endY) return;
+
+        TilePixels tile = frameTiles.computeIfAbsent(sprite, this::decodeTile);
+        int length = endX - startX;
+        for (int y = startY; y < endY; y++) {
+            int source = (y - yp) * tile.width + startX - xp;
+            int destination = y * width + startX;
+            if (!tile.hasColorKey) {
+                System.arraycopy(tile.pixels, source, pixels, destination, length);
+            } else {
+                for (int x = 0; x < length; x++) {
+                    int color = tile.pixels[source + x];
+                    if (color != ALPHA_COL) pixels[destination + x] = color;
+                }
+            }
+        }
+    }
+
+    private TilePixels decodeTile(BufferedImage sprite) {
+        int w = sprite.getWidth(), h = sprite.getHeight();
+        int[] colors = sprite.getRGB(0, 0, w, h, null, 0, w);
+        boolean hasColorKey = false;
+        for (int color : colors) {
+            if (color == ALPHA_COL) {
+                hasColorKey = true;
+                break;
+            }
+        }
+        return new TilePixels(w, colors, hasColorKey);
     }
 
     public void drawSpriteWithOffset(int xp, int yp, BufferedImage sprite) {

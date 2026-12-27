@@ -5,6 +5,54 @@ while Details is open. The local paint probe reproduced a higher cost when the
 modal shades the entire canvas. Actual desktop frame timings are still needed. Keep the legacy layout as the default until
 the performance comparison is complete.
 
+## Desktop findings
+
+The follow-up showed that the backdrop optimization alone did not resolve
+the visible lag. The provided four five-second samples cover 570 rendered
+frames. Frame-weighted means are shown in milliseconds.
+
+| Phase | Mean |
+| --- | ---: |
+| World | 28.61 |
+| Legacy UI | 3.48 |
+| Retained UI | 0.14 |
+| Present | 2.58 |
+| Frame gap | 35.28 |
+
+The update rate remained around 60 UPS, with around 28 FPS and no estimated
+dropped updates. World takes roughly 81% of the frame interval in these
+samples. The UI migration remains gated on a desktop retest.
+
+## Terrain optimization
+
+Level.render calls Tile.render for visible tiles, which previously invoked
+Screen.drawSpriteWithOffset. That path converts the source image to ARGB one
+pixel at a time for every repeated tile. Screen now offers a terrain-specific
+blit. It decodes each distinct visible image at most once per frame, copies
+rows of tiles without the magenta color key, and skips keyed pixels otherwise.
+The cache is cleared in Screen.clear, so tile mutations between frames are
+visible on the next frame. Entity sprites retain their existing drawing path.
+The terrain contract is that tile images remain unchanged within a frame.
+
+A repeatable headless probe uses two synthetic TYPE_4BYTE_ABGR spritesheet
+subimages, 16 × 16 tiles, a 900 × 500 target, camera offset (5, 7), 100
+warm-up frames and 150 measured frames per path. It checks pixel equality
+between both paths and includes frame clear in both measurements.
+
+| Path | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Original per-pixel conversion | 12.602 ms | 20.616 ms | 70.869 ms |
+| Frame-local terrain cache | 0.396 ms | 0.507 ms | 1.274 ms |
+
+These timings are local to the synthetic terrain fixture. They do not predict
+desktop frame rate. Run `./gradlew :engine:terrainBlitProbe` to repeat them.
+Three additional engine tests compare formats, clipping, camera offsets,
+color-key behavior, transparency and changing image contents between frames.
+
+The next `--perf` output breaks WORLD into TERRAIN, ENTITIES, WORLD_DEBUG
+and WORLD_COPY. All four are included in WORLD. Screen clear is also included
+in WORLD. Collect new desktop samples to identify any remaining expensive path.
+
 ## Isolated paint measurements
 
 OpenJDK 21.0.13.1 on a headless AMD EPYC 9V74 environment. The probe creates
@@ -73,8 +121,8 @@ choosing a fix.
 
 ## Verification
 
-68 isolated Java 21 test methods completed using an assertion runner, and all
+68 isolated UI/game Java 21 test methods completed using an assertion runner, and all
 34 Playground visual baselines matched. The timing aggregation test checks
 window reset, missing phases, slow gaps and dropped-update reporting. The
 desktop instrumentation wiring and full Gradle build remain unverified in
-the headless environment. The user confirmed the lag is most noticeable with Details open.
+the headless environment. The three isolated terrain tests also passed with a temporary no-op logger in the extracted Screen source. The full Gradle build and desktop retest remain pending.

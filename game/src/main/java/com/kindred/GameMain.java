@@ -571,13 +571,21 @@ public class GameMain extends Canvas implements Runnable {
         // Prepare screen for drawing
         screen.clear();
 
+        long terrainStarted = timingStart();
         level.render(screen);
+        timingEnd(FrameTimings.Phase.TERRAIN, terrainStarted);
+        long entitiesStarted = timingStart();
         renderSystem.render();
+        timingEnd(FrameTimings.Phase.ENTITIES, entitiesStarted);
+        long debugStarted = timingStart();
         debugRenderSystem.render();
         renderForestCrisisGreyboxAreas();
+        timingEnd(FrameTimings.Phase.WORLD_DEBUG, debugStarted);
 
         // --- Draw buffer to screen ---
+        long copyStarted = timingStart();
         System.arraycopy(screen.pixels, 0, pixels, 0, pixels.length);
+        timingEnd(FrameTimings.Phase.WORLD_COPY, copyStarted);
         timingEnd(FrameTimings.Phase.WORLD, worldStarted);
 
         // Get Graphics and Render UI

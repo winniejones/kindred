@@ -30,3 +30,15 @@ dependencies {
 test {
     useJUnitPlatform()
 }
+
+tasks.register('terrainBlitProbe', JavaExec) {
+    group = 'verification'
+    description = 'Compare per-pixel sprite drawing against the frame-local terrain cache'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.kindred.engine.render.TerrainBlitProbe'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    systemProperty 'java.awt.headless', 'true'
+}

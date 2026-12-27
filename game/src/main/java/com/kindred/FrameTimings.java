@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.StringJoiner;
 
 final class FrameTimings {
-    enum Phase { UPDATE, INPUT, WORLD, LEGACY_UI, RETAINED_UI, PRESENT, FRAME_GAP }
+    enum Phase { UPDATE, INPUT, WORLD, TERRAIN, ENTITIES, WORLD_DEBUG, WORLD_COPY, LEGACY_UI, RETAINED_UI, PRESENT, FRAME_GAP }
 
     private final long[] totals = new long[Phase.values().length];
     private final long[] maxima = new long[totals.length];

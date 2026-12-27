@@ -113,7 +113,7 @@ public class Tile {
     public void render(int x, int y, Screen screen, int tileSize) {
         int screenX = x * tileSize;
         int screenY = y * tileSize;
-        screen.drawSpriteWithOffset(screenX, screenY, this.sprite);
+        screen.drawTileWithOffset(screenX, screenY, this.sprite);
     }
 
     /** Static helper method to get a Tile object based on a map color. */
