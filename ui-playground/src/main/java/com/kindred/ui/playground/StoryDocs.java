@@ -22,6 +22,16 @@ record StoryDocs(String usage, String code, String properties, String events, St
             case PARTIAL -> progress(60);
             case COMPLETE -> progress(100);
             case DIALOG, CONFIRM -> dialog(entry == Story.Entry.CONFIRM);
+            case PLAYER_STATS -> new StoryDocs("Inspect health, experience and level in the 176 × 50 sidebar slot.",
+                    """
+                    var labels = new PlayerStatsView.Labels("HP", "XP", "Lv", "-");
+                    var stats = new PlayerStatsView(theme, labels, metrics);
+                    stats.setHealth(82, 110);
+                    stats.setExperience(2, 65, 150);""",
+                    "Adjust HP, XP, level, percentage or player availability in the inspector.",
+                    "Changes affect only this fixture.", STATIC,
+                    "Both meters expose exact totals even in percentage mode. Missing values are distinct from zero.",
+                    com.kindred.ui.game.PlayerStatsView.class, PlayerStatsStory.class);
             case SIDEBAR -> new StoryDocs("Walk with both panels open. Close Skills, reopen it and inspect Details.",
                     """
                     var actions = new UiRow(4, List.of(

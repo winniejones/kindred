@@ -31,6 +31,7 @@ interface Story {
         DIALOG("dialog", "Confirmation dialog", "Overlays", Samples::dialog),
         CONFIRM("dialog-open", "Dialog · Open", "Overlays", Samples::confirmation),
         SKILLS("skills", "Skills", "Game examples", SkillsStory::new),
+        PLAYER_STATS("player-stats", "Player stats", "Game examples", PlayerStatsStory::new),
         SIDEBAR("sidebar", "Skills · Sidebar", "Game examples", SidebarStory::new);
 
         final String id;
