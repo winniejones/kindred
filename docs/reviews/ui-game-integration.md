@@ -1,10 +1,15 @@
 # Architecture checkpoint — Skills preview
 
 **Decision for this branch** Keep the sidebar as the default. Compare `--skills-preview` with
-`--sidebar-preview` in separate runs. Hold default rollout and further panel
-migrations until the desktop checks pass.
+`--sidebar-preview` in separate runs. Keep the legacy layout as the default until the desktop checks pass.
 
 Desktop feedback confirmed functionality in the docked preview. The initial lag was addressed by optimizing terrain rendering, and the warm retest reached 60 FPS. See the [performance checkpoint](sidebar-performance.md) for measurements and remaining desktop validation.
+
+## Player stats checkpoint
+
+The warm retest above predates PlayerStats. Only `--sidebar-preview` replaces the legacy stats panel. The presenter samples health and experience after simulation. The shared view receives values without retaining entity references. It uses the original 176 × 50 slot and adds no keyboard stops. Options and Details share the XP preference. Long totals fall back to a percentage while inspection retains the exact values.
+
+Run `./gradlew :ui-playground:run --args="--story=player-stats"` to compare [Forest](../../ui-playground/src/test/visual/expected/forest/player-stats.png) and [Dusk](../../ui-playground/src/test/visual/expected/dusk/player-stats.png). Isolated tests cover missing data, zero health, long totals and focus across updates. Repeat the [desktop checks](../architecture/game-input.md#docked-sidebar-preview) before rollout.
 
 ## Why keep both for now?
 

@@ -1,6 +1,7 @@
 package com.kindred;
 
 import com.kindred.engine.entity.components.ExperienceComponent;
+import com.kindred.engine.entity.components.HealthComponent;
 import com.kindred.engine.input.InputState;
 import com.kindred.engine.input.Keyboard;
 import com.kindred.game.text.PlayerTextResolver;
@@ -154,8 +155,45 @@ class SkillsPresenterTest implements GameInput.Host {
         input.drain();
     }
 
+    private HealthComponent health = new HealthComponent(110);
+
+    private void dock() {
+        presenter.dock(new Bounds(722, 230, 176, 268), new Bounds(722, 180, 176, 50), id -> health);
+    }
+
+    @Test void statsRefreshIndependentlyAndPreserveFocus() {
+        dock();
+        click("Options");
+        var stage = input.panel();
+        health.takeDamage(15);
+        xp.currentLevel = 2;
+        xp.currentXP = 65;
+        xp.xpToNextLevel = 150;
+        presenter.refresh();
+        assert input.panel() == stage && named("XP as %").focused();
+        assert named("HP").semantics().value().equals("95 / 110");
+        assert named("Lv 2").tabOrder() == 0;
+        click("XP as %");
+        click("Skills");
+        var labels = new java.util.ArrayList<String>();
+        stage.paint(new UiRenderer() {
+            public void fill(Bounds b, int color) {}
+            public void centeredText(Bounds b, String value, int color) { labels.add(value); }
+        });
+        assert labels.contains("XP 43%") : labels;
+        health.heal(5);
+        xp = null;
+        presenter.refresh();
+        assert named("HP").semantics().value().equals("100 / 110");
+        assert named("XP").semantics().value().equals("-");
+        player = -1;
+        presenter.refresh();
+        assert named("HP").semantics().value().equals("-");
+        assert named("Lv -").tabOrder() == 0;
+    }
+
     @Test void dockedOptionsShareUnitsAndDetailsRestoreFocus() {
-        presenter.dock(new Bounds(722, 230, 176, 268));
+        dock();
         assert named("XP").semantics().value().equals("15 / 100");
         assert input.panel().inspect(area).items().stream().noneMatch(UiInspection.Item::focused);
         press(KeyEvent.VK_F6);
@@ -181,7 +219,7 @@ class SkillsPresenterTest implements GameInput.Host {
     }
 
     @Test void dockedDetailsCannotRetainOldPlayerProgress() {
-        presenter.dock(new Bounds(722, 230, 176, 268));
+        dock();
         click("Details");
         player++;
         xp = new ExperienceComponent(3, 80, 225);
@@ -191,7 +229,9 @@ class SkillsPresenterTest implements GameInput.Host {
         presenter.refresh();
         assert named("Details").disabled();
         assert input.panel().inspect(area).items().stream()
-                .noneMatch(i -> i.semantics().role() == UiSemantics.Role.PROGRESS);
+                .noneMatch(i -> i.semantics().role() == UiSemantics.Role.PROGRESS
+                        && i.bounds().y() >= 230);
+        assert named("XP").semantics().value().equals("-");
         xp = new ExperienceComponent();
         presenter.refresh();
         assert !named("Details").disabled() && named("XP").semantics().value().equals("0 / 100");

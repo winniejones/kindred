@@ -1,6 +1,8 @@
 package com.kindred;
 
 import com.kindred.engine.entity.components.ExperienceComponent;
+import com.kindred.engine.entity.components.HealthComponent;
+import com.kindred.ui.game.PlayerStatsView;
 import com.kindred.game.text.PlayerTextResolver;
 import com.kindred.ui.Bounds;
 import com.kindred.ui.design.KindredButton;
@@ -21,6 +23,8 @@ final class SkillsPresenter {
     private final ToIntFunction<String> metrics;
     private SkillsView view;
     private SkillsSidebar sidebar;
+    private PlayerStatsView stats;
+    private IntFunction<HealthComponent> healthLookup;
     private int owner;
     private int level;
     private long xp;
@@ -41,11 +45,15 @@ final class SkillsPresenter {
                 text.resolve(SKILLS_HINT));
     }
 
-    void dock(Bounds area) {
+    void dock(Bounds area, Bounds statsArea, IntFunction<HealthComponent> healthLookup) {
+        this.healthLookup = healthLookup;
+        stats = new PlayerStatsView(KindredTheme.FOREST, new PlayerStatsView.Labels(
+                text.resolve(STATS_HP), text.resolve(SIDEBAR_XP), text.resolve(STATS_LEVEL),
+                text.resolve(STATS_MISSING)), metrics);
         var labels = new SkillsSidebar.Labels(labels(), text.resolve(SIDEBAR_OPTIONS),
                 text.resolve(SIDEBAR_DETAILS), text.resolve(SIDEBAR_XP), text.resolve(SIDEBAR_PERCENT),
                 text.resolve(SKILLS_CLOSE), text.resolve(SIDEBAR_CLOSE_OPTIONS));
-        sidebar = new SkillsSidebar(KindredTheme.FOREST, labels, area, metrics);
+        sidebar = new SkillsSidebar(KindredTheme.FOREST, labels, area, metrics, stats, statsArea);
         input.dock(sidebar.stage(), area);
         sidebar.clear();
         refresh();
@@ -72,7 +80,12 @@ final class SkillsPresenter {
     void refresh() {
         if (sidebar != null) {
             int current = player.getAsInt();
-            var experience = lookup.apply(current);
+            var health = current < 0 ? null : healthLookup.apply(current);
+            if (health == null) stats.setHealth(0, 0);
+            else stats.setHealth(health.currentHealth, health.maxHealth);
+            var experience = current < 0 ? null : lookup.apply(current);
+            if (experience == null) stats.setExperience(0, 0, 0);
+            else stats.setExperience(experience.currentLevel, experience.currentXP, experience.xpToNextLevel);
             if (owner != current || experience == null || experience.xpToNextLevel <= 0) {
                 if (threshold > 0) sidebar.clear();
                 threshold = 0;

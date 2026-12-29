@@ -19,7 +19,9 @@ takes precedence over the dock, which takes precedence over the popup.
 2. Select XP as %. The summary should change immediately. Open Details and check the same setting. Toggle it there and close with Escape. Focus should return to Details. A second Escape returns input to gameplay without hiding either slot.
 3. Close the upper slot. The remaining one should move up by 102 logical pixels. Reopen the first and check the order. The launcher should receive focus after closing its slot.
 4. Click chat while the sidebar has focus. Check that the first click reaches chat. Try this again with Details open. The modal must block the click. Switch applications while holding an action and verify that no activation fires on return.
-5. Check at 2× scale that the old button bar is hidden, the minimap and stats still work, and the new buttons align with the pointer. Restart without flags to verify the default layout.
+5. Check at 2× scale that the old button bar is hidden, the minimap and stats still work, and the new buttons align with the pointer.
+6. Take damage, heal and gain XP through a level change. Check HP, XP and level below the minimap with Skills both open and closed. Change XP units in Options and Details. Check that the stats follow both and never enter the Tab order.
+7. Repeat with `--sidebar-preview --perf`. Compare warmed-up frame gaps with Details open and closed. Restart without flags to verify the default layout.
 
 The setting lives in the view for the session. A very large threshold can force the
 summary into percentage mode for readability. Details still supports full totals.

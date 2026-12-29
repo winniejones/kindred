@@ -43,6 +43,7 @@ preview receive keys through separate focused components.
 | --- | --- | --- |
 | [skills](../../ui-playground/src/main/java/com/kindred/ui/playground/SkillsStory.java) | Practice to 40. Open Reset, Tab, Escape, reopen and confirm. | Disabled buttons leave traversal. Cancel has initial focus. Escape returns to Reset. Confirm resets to zero. |
 | [sidebar](../../ui-playground/src/main/java/com/kindred/ui/playground/SidebarStory.java) | Close the upper slot, reopen it and repeat with the other slot. Walk, open Details, switch units and press Escape. | The lower slot moves up. Close restores focus to the launcher. Details returns focus to its opener. |
+| [player-stats](../../ui-playground/src/main/java/com/kindred/ui/playground/PlayerStatsStory.java) | Set HP to zero, change XP units and toggle Missing player. | Missing values show dashes. Restoring the player brings back zero HP and the selected XP units. No tab stops are added. |
 | [sizing](../../ui-playground/src/main/java/com/kindred/ui/playground/SizingStory.java) | Grow the window in both directions. | The first block stays 112 pixels wide. The next fits its label. Fill receives the rest. The second row splits evenly and the last panel grows vertically. |
 | `colors` | Start with --dusk and compare the palette. | Swatches use the selected theme. |
 | `buttons` | Advance the cycle, then disable the button. | Further activation is blocked while disabled. |
@@ -87,6 +88,7 @@ inspector. When an example has no fields, F7 can focus Clear after an event.
 | Progress variants | Label, value and percentage display |
 | Skills | Tracking points |
 | Skills · Sidebar | XP from 0 to 99 |
+| Player stats | HP, XP, level, XP as %, Missing player |
 
 The Actions list keeps the latest 100 preview actions, newest first. Property
 edits update the component silently. Clear empties only the log. Ctrl+R and
@@ -211,4 +213,4 @@ The [game preview](game-input.md#docked-sidebar-preview) shares PanelStack with 
 - SkillsStory and the opt-in game presenter share [SkillsView](../../ui-game/src/main/java/com/kindred/ui/game/SkillsView.java). Keep Tracking, Practice and Reset local to Playground. See the [integration checkpoint](../reviews/ui-game-integration.md).
 - Verify the [input adapter](game-input.md) ahead of player actions. Check click-through, held movement keys, text focus, scaling and modal dismissal alongside legacy UI.
 - Migrate Skills first, then Options. Use the same catalog fixtures to reproduce bugs before changing the game adapter. Keep the legacy equivalent until the new view passes keyboard, pointer and resize checks in game.
-- Add sidebar, stats, minimap and chat stories before replacing each legacy widget. Chat requires text editing and scroll history. Minimap needs a render adapter and deterministic sample data.
+- Add minimap and chat stories before replacing each legacy widget. Chat requires text editing and scroll history. Minimap needs a render adapter and deterministic sample data.

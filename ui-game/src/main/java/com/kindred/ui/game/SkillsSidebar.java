@@ -10,6 +10,7 @@ public final class SkillsSidebar {
                          String percentage, String close, String closeOptions) {}
 
     private final UiStage stage;
+    private final PlayerStatsView stats;
     private final SkillsView details;
     private final KindredCheckbox percentage;
     private final KindredProgressBar summary;
@@ -18,6 +19,12 @@ public final class SkillsSidebar {
     private final int width;
 
     public SkillsSidebar(ThemeSource theme, Labels labels, Bounds slot, ToIntFunction<String> metrics) {
+        this(theme, labels, slot, metrics, null, null);
+    }
+
+    public SkillsSidebar(ThemeSource theme, Labels labels, Bounds slot, ToIntFunction<String> metrics,
+                         PlayerStatsView stats, Bounds statsArea) {
+        this.stats = stats;
         this.metrics = metrics;
         width = slot.width() - 14;
         summary = new KindredProgressBar(theme, labels.xp(), 1);
@@ -40,6 +47,7 @@ public final class SkillsSidebar {
             public int height() { return slot.height(); }
             public void arrange(Bounds canvas, UiLayout layout) {
                 panels.arrange(slot.intersect(canvas), layout);
+                if (stats != null) stats.arrange(statsArea.intersect(canvas), layout);
             }
         }, metrics);
         details = new SkillsView(theme, labels.details(),
@@ -51,6 +59,7 @@ public final class SkillsSidebar {
 
     private void setPercentage(boolean checked) {
         percentage.setChecked(checked);
+        if (stats != null) stats.setPercentage(checked);
         details.setPercentage(checked);
         var maximum = summary.maximum();
         summary.setPercentage(checked || metrics.applyAsInt(

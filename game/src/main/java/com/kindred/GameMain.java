@@ -191,8 +191,8 @@ public class GameMain extends Canvas implements Runnable {
         input = new GameInput(this, WINDOW_WIDTH, WINDOW_HEIGHT, keyboard, inputState, new InputHost());
         var graphics = image.createGraphics();
         try {
-            skills = new SkillsPresenter(input, PLAYER_TEXT, () -> playerEntity,
-                    id -> entityManager.getComponent(id, ExperienceComponent.class),
+            skills = new SkillsPresenter(input, PLAYER_TEXT, () -> entityManager.isEntityActive(playerEntity) ? playerEntity : -1,
+                    id -> id < 0 ? null : entityManager.getComponent(id, ExperienceComponent.class),
                     graphics.getFontMetrics()::stringWidth);
         } finally {
             graphics.dispose();
@@ -537,7 +537,6 @@ public class GameMain extends Canvas implements Runnable {
         recoverPlayerFromForestCrisisDefeat();
         recordForestCrisisWolfDefeats();
         experienceSystem.update(deltaTime);
-        skills.refresh();
         statCalculationSystem.update(deltaTime);
         updateForestCrisisFoodRecovery(deltaTime);
         particlePhysicsSystem.update(deltaTime);
@@ -549,6 +548,7 @@ public class GameMain extends Canvas implements Runnable {
         cameraSystem.update(deltaTime);
         animationSystem.update(deltaTime);   // +++ IMPORTANT: AnimationSystem now needs deltaTime +++
 
+        skills.refresh();
         uiManager.update(inputState, deltaTime);
 
         inputState.clearFrameEvents();
@@ -908,7 +908,10 @@ public class GameMain extends Canvas implements Runnable {
         if (flags.contains("--perf")) game.timings = new FrameTimings();
         if (flags.contains("--sidebar-preview") && !flags.contains("--ui-input-check")) {
             var slot = game.gameUILayout.replaceButtonBar(WINDOW_WIDTH);
-            game.skills.dock(new Bounds(slot.x, slot.y, slot.width, slot.height));
+            var stats = game.gameUILayout.replacePlayerStats(WINDOW_WIDTH);
+            game.skills.dock(new Bounds(slot.x, slot.y, slot.width, slot.height),
+                    new Bounds(stats.x, stats.y, stats.width, stats.height),
+                    id -> game.entityManager.getComponent(id, HealthComponent.class));
         } else if (flags.contains("--skills-preview")) {
             game.gameUILayout.useSkillsPopup(game.skills::open);
         }

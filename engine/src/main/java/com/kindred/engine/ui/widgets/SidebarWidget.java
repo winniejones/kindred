@@ -196,6 +196,12 @@ public final class SidebarWidget extends UIPanel {
         playerStatsPanel.setPlayerId(newPlayerId); // Assumes PlayerStatsPanel has this method
     }
 
+    public Rectangle replacePlayerStats() {
+        playerStatsPanel.setActive(false);
+        int bottom = panelsStartY - margin - Const.BAR_HEIGHT;
+        return new Rectangle(margin, bottom - Const.STATS_HEIGHT, size.x - 2 * margin, Const.STATS_HEIGHT);
+    }
+
     public Rectangle replaceButtonBar() {
         buttonBarPanel.setActive(false);
         return new Rectangle(margin, panelsStartY - margin - Const.BAR_HEIGHT,
